@@ -1,0 +1,181 @@
+{
+  "customers": [
+    {
+      "address": "",
+      "dueAmount": 1000,
+      "email": "",
+      "id": "mwxearuysclxj",
+      "name": "Shah Het",
+      "payments": [],
+      "phone": "9484644331",
+      "planStartDate": "2026-11-26",
+      "planType": "RO Filter Change",
+      "reminderEnabled": true,
+      "reminderInterval": 3,
+      "reminders": [
+        {
+          "date": "2027-02-26",
+          "description": "",
+          "done": true,
+          "id": "mwxearuyo9g61"
+        },
+        {
+          "date": "2027-05-26",
+          "description": "",
+          "done": false,
+          "id": "mwxearuzbwyna",
+          "remindedAt": "2026-11-28T06:34:14.600Z"
+        },
+        {
+          "date": "2027-08-26",
+          "description": "",
+          "done": false,
+          "id": "mwxearuzc0cvi"
+        },
+        {
+          "date": "2027-11-26",
+          "description": "",
+          "done": false,
+          "id": "mwxearuz9ulmh"
+        }
+      ],
+      "roModel": "",
+      "log": [
+        {
+          "id": "mx01bqo7sg5n5",
+          "at": "2026-11-28T06:34:14.599Z",
+          "type": "reminder",
+          "channel": "whatsapp",
+          "recipient": "customer",
+          "to": "9484644331"
+        }
+      ]
+    },
+    {
+      "address": "",
+      "dueAmount": 2000,
+      "email": "",
+      "id": "mwxa1s11pegi8",
+      "log": [
+        {
+          "at": "2026-11-26T08:15:48.816Z",
+          "channel": "whatsapp",
+          "id": "mwxa2no0cu5v0",
+          "recipient": "customer",
+          "to": "8160432510",
+          "type": "reminder"
+        },
+        {
+          "at": "2026-11-26T08:15:26.200Z",
+          "channel": "sms",
+          "id": "mwxa267sakrr8",
+          "recipient": "customer",
+          "to": "8160432510",
+          "type": "reminder"
+        }
+      ],
+      "name": "Vaghasiya Dhrul",
+      "payments": [],
+      "phone": "8160432510",
+      "planStartDate": "2026-11-26",
+      "planType": "AC Gas Refill",
+      "reminderEnabled": true,
+      "reminderInterval": 3,
+      "reminders": [
+        {
+          "date": "2027-02-26",
+          "description": "",
+          "done": true,
+          "id": "mwxa1s111d7s0",
+          "remindedAt": "2026-11-26T08:15:48.816Z"
+        },
+        {
+          "date": "2027-05-26",
+          "description": "",
+          "done": true,
+          "id": "mwxa1s12n04le"
+        },
+        {
+          "date": "2027-08-26",
+          "description": "",
+          "done": false,
+          "id": "mwxa1s120ubp1"
+        },
+        {
+          "date": "2027-11-26",
+          "description": "",
+          "done": false,
+          "id": "mwxa1s12wiyr0"
+        }
+      ],
+      "roModel": ""
+    },
+    {
+      "address": "",
+      "dueAmount": 2000,
+      "email": "pritulparmar44@gmail.com",
+      "id": "mww3b872gphwo",
+      "log": [
+        {
+          "at": "2026-11-25T12:34:55.723Z",
+          "channel": "whatsapp",
+          "id": "mww3w12jlqttw",
+          "recipient": "customer",
+          "to": "9484644331",
+          "type": "reschedule"
+        }
+      ],
+      "name": "Parmar Pritul",
+      "payments": [
+        {
+          "amount": 50000,
+          "date": "2026-11-25",
+          "id": "mww3eytwbu7x9",
+          "note": ""
+        }
+      ],
+      "phone": "9484644331",
+      "planStartDate": "2026-11-25",
+      "planType": "Car Service",
+      "reminderEnabled": true,
+      "reminderInterval": 6,
+      "reminders": [
+        {
+          "date": "2027-06-01",
+          "description": "",
+          "done": false,
+          "id": "mww3b8731cd9y",
+          "originalDate": "2027-05-25",
+          "rescheduleCount": 1
+        },
+        {
+          "date": "2027-11-25",
+          "description": "",
+          "done": false,
+          "id": "mww3b874azszr"
+        },
+        {
+          "date": "2028-05-25",
+          "description": "",
+          "done": false,
+          "id": "mww3b874i8dbz"
+        },
+        {
+          "date": "2028-11-25",
+          "description": "",
+          "done": false,
+          "id": "mww3b8743yu7o"
+        }
+      ],
+      "roModel": "alto"
+    }
+  ],
+  "settings": {
+    "shopName": "Service Visit Reminder System",
+    "advanceDays": 3,
+    "channel": "whatsapp",
+    "ownerPhone": "",
+    "techName": "",
+    "techPhone": ""
+  }
+}

@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0E7C86" />
+<title>AquaLedger — Service Reminder Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B2530;
+    --muted:#5B7679;
+    --bg:#EAF3F3;
+    --surface:#FFFFFF;
+    --border:#D7E6E7;
+    --primary:#0E7C86;
+    --primary-dark:#095159;
+    --primary-tint:#E1F1F2;
+    --amber:#B9690C;
+    --amber-tint:#FBEEDF;
+    --green:#16794F;
+    --green-tint:#E4F4EC;
+    --red:#C0392B;
+    --red-tint:#FBEAE8;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+    --shadow:0 8px 24px rgba(11,37,48,0.08);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:linear-gradient(160deg, #0A5E67 0%, #0E7C86 22%, #BFE3E2 62%, #EAF3F3 100%);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .app-frame{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background-color:var(--bg);
+    background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiB2aWV3Qm94PSIwIDAgMTgwIDE4MCI+CjxnIGZpbGw9IiMwRTdDODYiPgo8cGF0aCBvcGFjaXR5PSIwLjA2IiBkPSJNMzAgMTRDMzAgMTQgMTkgMjguNSAxOSAzNS41QzE5IDQxLjg1IDIzLjkyIDQ2IDMwIDQ2QzM2LjA4IDQ2IDQxIDQxLjg1IDQxIDM1LjVDNDEgMjguNSAzMCAxNCAzMCAxNFoiLz4KPHBhdGggb3BhY2l0eT0iMC4wNSIgZD0iTTEzOCA5NkMxMzggOTYgMTI0IDExNCAxMjQgMTIzLjJDMTI0IDEzMS4xIDEzMC4xNiAxMzcgMTM4IDEzN0MxNDUuODQgMTM3IDE1MiAxMzEuMSAxNTIgMTIzLjJDMTUyIDExNCAxMzggOTYgMTM4IDk2WiIvPgo8cGF0aCBvcGFjaXR5PSIwLjA0NSIgZD0iTTgyIDEzMkM4MiAxMzIgNzMgMTQzIDczIDE0OC44QzczIDE1NCA3Ny42NiAxNTggODIgMTU4Qzg2LjM0IDE1OCA5MSAxNTQgOTEgMTQ4LjhDOTEgMTQzIDgyIDEzMiA4MiAxMzJaIi8+CjxjaXJjbGUgb3BhY2l0eT0iMC4wNSIgY3g9IjE1MCIgY3k9IjM0IiByPSI1Ii8+CjxjaXJjbGUgb3BhY2l0eT0iMC4wNDUiIGN4PSIxNjAiIGN5PSI1MCIgcj0iMyIvPgo8Y2lyY2xlIG9wYWNpdHk9IjAuMDQ1IiBjeD0iMjQiIGN5PSIxMDQiIHI9IjQiLz4KPGNpcmNsZSBvcGFjaXR5PSIwLjA0IiBjeD0iMTQiIGN5PSIxMTgiIHI9IjIuNSIvPgo8L2c+Cjwvc3ZnPg==");
+    background-repeat:repeat;
+    background-size:180px 180px;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    padding-bottom:78px;
+    box-shadow:0 0 60px rgba(7,30,38,0.25);
+  }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    padding:24px 18px 30px;
+    gap:12px;
+    background:linear-gradient(135deg, #11919C 0%, #0E7C86 45%, #095159 100%);
+    position:relative;
+    overflow:hidden;
+  }
+  .topbar::before{
+    content:"";
+    position:absolute;
+    top:-40px; right:-50px;
+    width:160px; height:160px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.07);
+  }
+  .topbar::after{
+    content:"";
+    position:absolute;
+    bottom:-60px; left:-30px;
+    width:130px; height:130px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.05);
+  }
+  .wave-divider{
+    background:#095159;
+    line-height:0;
+  }
+  .wave-divider svg{ display:block; width:100%; height:20px; }
+  .brand{display:flex; align-items:center; gap:12px; position:relative; z-index:1;}
+  .brand-mark{
+    flex:none;
+    width:42px; height:42px;
+    border-radius:13px;
+    background:rgba(255,255,255,0.16);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .brand-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:20px;
+    line-height:1.1;
+    margin:0;
+    letter-spacing:-0.01em;
+    color:#FFFFFF;
+  }
+  .brand-tag{
+    margin:2px 0 0;
+    font-size:12.5px;
+    color:rgba(255,255,255,0.78);
+    font-weight:500;
+  }
+  .icon-btn{
+    border:1px solid var(--border);
+    background:var(--surface);
+    width:40px;height:40px;
+    border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    color:var(--ink);
+    flex:none;
+  }
+  .icon-btn:active{transform:scale(0.95);}
+  .icon-btn--on-dark{
+    background:rgba(255,255,255,0.16);
+    border-color:rgba(255,255,255,0.28);
+    color:#FFFFFF;
+    position:relative; z-index:1;
+  }
+
+  /* ---------- Stats ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    padding:4px 18px 16px;
+    position:relative;
+    z-index:1;
+  }
+  #screen-customers > .stats{
+    margin-top:-14px;
+  }
+  .stat-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:12px 10px;
+    text-align:left;
+  }
+  .stat-value{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:16px;
+    margin-bottom:3px;
+    color:var(--ink);
+  }
+  .stat-card.due .stat-value{color:var(--amber);}
+  .stat-card.paid .stat-value{color:var(--green);}
+  .stat-card.total .stat-value{color:var(--primary-dark);}
+  .stat-label{
+    font-size:10.5px;
+    color:var(--muted);
+    font-weight:500;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+  }
+
+  /* ---------- Search ---------- */
+  .search-row{padding:0 18px 12px;}
+  .search-row input{
+    width:100%;
+    padding:12px 14px;
+    border-radius:var(--radius-md);
+    border:1px solid var(--border);
+    background:var(--surface);
+    font-size:14.5px;
+    font-family:inherit;
+    color:var(--ink);
+  }
+  .search-row input:focus{outline:2px solid var(--primary); outline-offset:1px;}
+
+  /* ---------- Filter tabs ---------- */
+  .filter-tabs{
+    display:flex;
+    gap:6px;
+    padding:0 18px 14px;
+  }
+  .filter-tab{
+    flex:1;
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--muted);
+    font-family:inherit;
+    font-weight:600;
+    font-size:12.5px;
+    padding:9px 6px;
+    border-radius:999px;
+    cursor:pointer;
+    text-align:center;
+    white-space:nowrap;
+  }
+  .filter-tab.active{
+    background:var(--primary);
+    border-color:var(--primary);
+    color:#fff;
+  }
+  .type-toggle{display:flex; gap:6px;}
+  .type-toggle .filter-tab{padding:10px 6px; font-size:12px; line-height:1.3;}
+
+  /* ---------- Customer list ---------- */
+  .customer-list{
+    padding:0 18px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .customer-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:13px 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    cursor:pointer;
+    transition:border-color .15s ease;
+  }
+  .customer-card:active{border-color:var(--primary);}
+  .card-left{display:flex; align-items:center; gap:11px; min-width:0;}
+  .card-info{min-width:0;}
+  .card-name{
+    margin:0;
+    font-weight:600;
+    font-size:15px;
+    color:var(--ink);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .card-meta{
+    margin:2px 0 0;
+    font-size:12.5px;
+    color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .card-due{
+    flex:none;
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:13px;
+    padding:5px 10px;
+    border-radius:999px;
+  }
+  .card-due.due{background:var(--amber-tint); color:var(--amber);}
+  .card-due.paid{background:var(--green-tint); color:var(--green);}
+  .qty-badge{
+    display:inline-block;
+    background:var(--primary-tint);
+    color:var(--primary-dark);
+    font-size:11px;
+    font-weight:700;
+    border-radius:999px;
+    padding:1px 7px;
+    font-family:'IBM Plex Mono',monospace;
+    vertical-align:middle;
+  }
+  .qty-badge--purchase{
+    background:var(--amber-tint);
+    color:var(--amber);
+  }
+
+  .droplet{flex:none; display:flex;}
+  .droplet svg{width:30px; height:30px;}
+
+  /* ---------- Empty state ---------- */
+  .empty-state{
+    margin:30px 18px 0;
+    padding:34px 20px;
+    background:var(--surface);
+    border:1px dashed var(--border);
+    border-radius:var(--radius-lg);
+    text-align:center;
+  }
+  .empty-state svg{width:46px; height:46px; margin-bottom:10px;}
+  .empty-state h3{
+    font-family:'Space Grotesk',sans-serif;
+    margin:0 0 6px;
+    font-size:16px;
+  }
+  .empty-state p{margin:0; font-size:13.5px; color:var(--muted); line-height:1.5;}
+
+  .loading-state{
+    margin:30px 18px 0;
+    text-align:center;
+    color:var(--muted);
+    font-size:13.5px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn-primary{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    border-radius:var(--radius-sm);
+    padding:11px 16px;
+    font-weight:600;
+    font-size:14px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .btn-primary:active{background:var(--primary-dark);}
+  .btn-primary.full{width:100%; padding:13px; font-size:14.5px;}
+  .btn-ghost{
+    background:transparent;
+    color:var(--primary);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:11px 16px;
+    font-weight:600;
+    font-size:14px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .btn-ghost.full{width:100%;}
+  .btn-danger{
+    background:transparent;
+    color:var(--red);
+    border:1px solid var(--red-tint);
+    border-radius:var(--radius-sm);
+    padding:9px 14px;
+    font-weight:600;
+    font-size:13px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+
+  /* ---------- Modal / bottom sheet ---------- */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(11,37,48,0.42);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    opacity:0;
+    transition:opacity .18s ease;
+    z-index:50;
+  }
+  .modal-overlay.open{opacity:1;}
+  .modal-sheet{
+    width:100%;
+    max-width:480px;
+    max-height:88vh;
+    overflow-y:auto;
+    background:var(--surface);
+    border-radius:22px 22px 0 0;
+    padding:20px 18px 26px;
+    transform:translateY(16px);
+    transition:transform .18s ease;
+  }
+  .modal-overlay.open .modal-sheet{transform:translateY(0);}
+  .sheet-handle{
+    width:38px; height:4px; background:var(--border);
+    border-radius:99px; margin:0 auto 16px;
+  }
+  .sheet-title-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .sheet-title-row h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:18px; margin:0;
+  }
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  .field input, .field textarea, .field select{
+    width:100%;
+    padding:11px 12px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--border);
+    font-family:inherit;
+    font-size:14.5px;
+    color:var(--ink);
+    background:#FCFEFE;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus{outline:2px solid var(--primary); outline-offset:1px;}
+  .field-row{display:flex; gap:10px;}
+  .field-row .field{flex:1;}
+  .reminder-date-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .reminder-date-grid .field label{ font-size:11.5px; }
+  .rem-visit-block{
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:10px 12px 4px;
+    margin-bottom:10px;
+    background:#FAFEFE;
+  }
+  .rem-visit-header{
+    display:flex;
+    align-items:center;
+    margin-bottom:8px;
+  }
+  .rem-visit-num{
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--primary-dark);
+    background:var(--primary-tint);
+    border-radius:999px;
+    padding:2px 9px;
+  }
+  .interval-selector{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:4px;
+  }
+  .interval-btn{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:7px 14px;
+    font-size:13px;
+    font-weight:600;
+    font-family:inherit;
+    color:var(--muted);
+    cursor:pointer;
+    transition:all .12s;
+  }
+  .interval-btn.active{
+    background:var(--primary);
+    border-color:var(--primary);
+    color:#fff;
+  }
+  .interval-btn:active{ opacity:0.85; }
+
+  .customer-suggestions{
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    background:var(--surface);
+    margin-top:4px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    position:relative;
+    z-index:10;
+  }
+  .customer-suggestion-item{
+    padding:11px 13px;
+    cursor:pointer;
+    border-bottom:1px solid var(--border);
+    font-size:14px;
+  }
+  .customer-suggestion-item:last-child{ border-bottom:none; }
+  .customer-suggestion-item:active{ background:var(--primary-tint); }
+  .customer-suggestion-item .s-name{ font-weight:600; color:var(--ink); }
+  .customer-suggestion-item .s-meta{ font-size:12px; color:var(--muted); margin-top:1px; }
+  .checkbox-label{
+    display:flex !important;
+    align-items:center;
+    gap:8px;
+    color:var(--ink) !important;
+    font-weight:600 !important;
+    font-size:13.5px !important;
+    cursor:pointer;
+  }
+  .checkbox-label input[type="checkbox"]{ width:18px; height:18px; flex:none; accent-color:var(--primary); }
+  .field-hint{ font-size:11.5px; color:var(--muted); margin:6px 2px 0; line-height:1.4; }
+
+  .form-actions{display:flex; gap:10px; margin-top:6px;}
+  .form-actions .btn-ghost, .form-actions .btn-primary{flex:1;}
+
+  /* ---------- Detail sheet ---------- */
+  .detail-top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+  .detail-id{display:flex; gap:12px; align-items:center; min-width:0;}
+  .detail-id svg{width:42px; height:42px; flex:none;}
+  .detail-name{font-family:'Space Grotesk',sans-serif; font-size:17px; margin:0; font-weight:700;}
+  .detail-phone{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px; color:var(--muted); margin:3px 0 0;
+  }
+  .detail-meta{font-size:12.5px; color:var(--muted); margin:3px 0 0;}
+  .detail-plan{
+    display:inline-block;
+    margin:4px 0 2px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--primary-dark);
+    background:var(--primary-tint);
+    border-radius:999px;
+    padding:2px 10px;
+  }
+  .detail-actions{display:flex; gap:8px; flex:none;}
+
+  .due-banner{
+    margin:18px 0 16px;
+    background:var(--primary-tint);
+    border-radius:var(--radius-md);
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .due-banner.cleared{background:var(--green-tint);}
+  .due-label{font-size:12.5px; font-weight:600; color:var(--primary-dark); text-transform:uppercase; letter-spacing:0.03em;}
+  .due-banner.cleared .due-label{color:var(--green);}
+  .due-amount{font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:20px; color:var(--primary-dark);}
+  .due-banner.cleared .due-amount{color:var(--green);}
+
+  .section-label{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    margin:18px 0 10px;
+  }
+
+  .payment-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+  .payment-row{
+    display:flex; align-items:center; justify-content:space-between;
+    border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:10px 12px;
+  }
+  .payment-row .p-amount{font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--green); font-size:14px;}
+  .payment-row .p-meta{font-size:12px; color:var(--muted);}
+  .muted-line{color:var(--muted); font-size:13px; padding:6px 2px;}
+
+  .divider{height:1px; background:var(--border); margin:18px 0;}
+
+  /* ---------- Screens & tab bar ---------- */
+  .screen{ display:block; }
+  .stats-2{ grid-template-columns:1fr 1fr; }
+  .screen-header{
+    padding:20px 18px 4px;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .screen-header h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:19px;
+    margin:0;
+  }
+  .screen-sub{ font-size:12.5px; color:var(--muted); font-weight:500; }
+
+  .month-nav{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    padding:14px 18px 2px;
+  }
+  .month-nav-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:14.5px;
+    min-width:140px;
+    text-align:center;
+  }
+  .overview-banner{
+    margin:16px 18px 0;
+    background:var(--amber-tint);
+    border-radius:var(--radius-md);
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .overview-banner .due-label{ color:var(--amber); }
+  .overview-banner .due-amount{ color:var(--amber); font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:18px; }
+
+  .tab-bar{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    max-width:480px;
+    margin:0 auto;
+    background:var(--surface);
+    border-top:1px solid var(--border);
+    display:flex;
+    z-index:40;
+    padding-bottom:env(safe-area-inset-bottom, 0);
+  }
+  .tab-btn{
+    flex:1;
+    background:none;
+    border:none;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+    padding:9px 4px 10px;
+    color:var(--muted);
+    font-family:inherit;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .tab-btn.active{ color:var(--primary); }
+  .tab-btn svg{ display:block; }
+  .tab-btn-icon-wrap{ position:relative; }
+  .tab-badge{
+    position:absolute;
+    top:-4px; right:-7px;
+    min-width:15px; height:15px;
+    border-radius:999px;
+    background:var(--red);
+    color:#fff;
+    font-size:9.5px;
+    font-weight:700;
+    line-height:15px;
+    text-align:center;
+    padding:0 3px;
+  }
+
+  /* ---------- Reminders ---------- */
+  .reminder-section{ margin:18px 0 0; }
+  .reminder-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:12px 14px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:border-color .15s;
+  }
+  .reminder-card:active{ border-color:var(--primary); }
+  .reminder-card-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .reminder-card-left{ min-width:0; }
+  .rc-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:15.5px;
+    color:var(--ink);
+    margin-bottom:3px;
+  }
+  .rc-plan{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--primary-dark);
+    background:var(--primary-tint);
+    border-radius:999px;
+    padding:2px 9px;
+    display:inline-block;
+    margin-bottom:4px;
+  }
+  .rc-phone{
+    font-size:12px;
+    color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .reminder-card-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-top:1px solid var(--border);
+    padding-top:9px;
+    gap:8px;
+  }
+  .rc-visit{ display:flex; flex-direction:column; gap:2px; }
+  .rc-visit-label{
+    font-size:11px;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  .rc-visit-date{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ink);
+  }
+  .rc-visit-desc{
+    display:block;
+    margin-top:3px;
+    font-size:12px;
+    color:var(--muted);
+    font-style:italic;
+    line-height:1.3;
+  }
+  /* keep old reminder-row for the detail sheet */
+  .reminder-row{
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:10px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .reminder-row .r-info{ min-width:0; }
+  .reminder-row .r-date{ font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:var(--ink); }
+  .reminder-row .r-name{ font-size:12px; color:var(--muted); margin-top:1px; }
+  .reminder-status{
+    font-size:11px;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:999px;
+    flex:none;
+    white-space:nowrap;
+  }
+  .reminder-status.overdue{ background:var(--red-tint); color:var(--red); }
+  .reminder-status.today{ background:var(--amber-tint); color:var(--amber); }
+  .reminder-status.upcoming{ background:var(--primary-tint); color:var(--primary-dark); }
+  .reminder-status.done{ background:var(--green-tint); color:var(--green); }
+  .reminder-actions{ display:flex; gap:6px; flex:none; }
+  .reminder-actions .icon-btn{ width:32px; height:32px; border-radius:9px; }
+
+  .toast{
+    position:fixed;
+    bottom:24px; left:50%;
+    transform:translate(-50%, 0);
+    background:var(--ink);
+    color:#fff;
+    padding:11px 18px;
+    border-radius:999px;
+    font-size:13.5px;
+    font-weight:500;
+    z-index:80;
+    box-shadow:var(--shadow);
+    max-width:90%;
+    text-align:center;
+  }
+
+  .sms-banner{
+    position:fixed;
+    left:14px; right:14px; bottom:18px;
+    max-width:452px;
+    margin:0 auto;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:14px;
+    box-shadow:var(--shadow);
+    z-index:90;
+  }
+  .sms-banner-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .sms-banner-text{
+    font-size:13px;
+    color:var(--ink);
+    margin:0;
+    line-height:1.4;
+  }
+
+  [hidden]{display:none !important;}
+
+  @media (prefers-reduced-motion: reduce){
+    .modal-overlay, .modal-sheet{transition:none;}
+  }
+
+  /* ---------- Animated background ---------- */
+  body{
+    background:linear-gradient(-45deg, #0A1A4A, #15358C, #2456C8, #4A7BE0, #A9C6F5, #EEF4FF);
+    background-size:400% 400%;
+    animation:bgShift 22s ease-in-out infinite;
+  }
+  .app-frame{
+    background-color:rgba(234,243,243,0.9);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    z-index:1;
+  }
+  .bg-scene{
+    position:fixed; inset:0; z-index:0;
+    overflow:hidden; pointer-events:none;
+  }
+  .bg-blob{
+    position:absolute; border-radius:50%;
+    filter:blur(50px); opacity:0.55;
+    animation:blobDrift 16s ease-in-out infinite alternate;
+  }
+  .bg-blob.b1{ width:340px; height:340px; background:#5FD0D2; top:-120px; left:-100px; }
+  .bg-blob.b2{ width:300px; height:300px; background:#BFE3E2; bottom:-110px; right:-80px; animation-duration:20s; animation-delay:-6s; }
+  .bg-blob.b3{ width:220px; height:220px; background:#7FE0D0; top:40%; left:55%; animation-duration:24s; animation-delay:-10s; }
+  .bg-drop{
+    position:absolute; bottom:-60px;
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.12) 70%);
+    border:1px solid rgba(255,255,255,0.35);
+    opacity:0;
+    animation-name:dropRise;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+  }
+  .bg-ring{
+    position:absolute; border-radius:50%;
+    border:1.5px solid rgba(255,255,255,0.22);
+    animation:ringPulse 9s ease-out infinite;
+  }
+  @keyframes bgShift{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+  @keyframes blobDrift{
+    from{ transform:translate(0,0) scale(1); }
+    to{ transform:translate(70px,-50px) scale(1.18); }
+  }
+  @keyframes dropRise{
+    0%{ transform:translateY(0) translateX(0); opacity:0; }
+    10%{ opacity:0.85; }
+    50%{ transform:translateY(-55vh) translateX(18px); }
+    90%{ opacity:0.6; }
+    100%{ transform:translateY(-115vh) translateX(-12px); opacity:0; }
+  }
+  @keyframes ringPulse{
+    0%{ transform:scale(0.6); opacity:0.7; }
+    100%{ transform:scale(2.6); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    body, .bg-blob, .bg-drop, .bg-ring{ animation:none !important; }
+  }
+
+  /* ================= Service-app design ================= */
+  :root{
+    --c-ro:#0E9AA7;
+    --c-ac:#3A86FF;
+    --c-car:#FF7A1A;
+    --c-other:#8B5CF6;
+    --c-red:#E11D48;
+    --c-amber:#F59E0B;
+    --c-green:#16A34A;
+  }
+  .topbar{
+    padding:26px 18px 34px;
+    box-shadow:0 12px 30px rgba(9,81,89,0.35);
+  }
+  .brand-mark{
+    width:48px;height:48px;border-radius:15px;
+    background:linear-gradient(135deg,rgba(255,255,255,0.35),rgba(255,255,255,0.1));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.35);
+  }
+  .brand-name{ font-size:22px; letter-spacing:-0.02em; }
+  .brand-tag{ font-size:12.5px; }
+
+  /* Service category strip */
+  .svc-strip{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    padding:0 18px;margin-top:-16px;position:relative;z-index:2;
+  }
+  .svc-chip{
+    border:0;cursor:pointer;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:10px 4px 9px;border-radius:16px;color:#fff;font-weight:700;font-size:12.5px;
+    box-shadow:0 10px 20px rgba(11,37,48,0.18);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .svc-chip:active{ transform:scale(0.95); }
+  .svc-chip:hover{ transform:translateY(-2px); }
+  .svc-ico{ font-size:20px; line-height:1; }
+  .svc-chip.c-ro{ background:linear-gradient(135deg,#14B8A6,#0E7490); }
+  .svc-chip.c-ac{ background:linear-gradient(135deg,#60A5FA,#2563EB); }
+  .svc-chip.c-car{ background:linear-gradient(135deg,#FB923C,#EA580C); }
+  .svc-chip.c-other{ background:linear-gradient(135deg,#A78BFA,#7C3AED); }
+
+  /* Stats: coloured top accent */
+  #screen-reminders .stat-card{ position:relative; overflow:hidden; box-shadow:0 6px 16px rgba(11,37,48,0.08); }
+  #screen-reminders .stat-card::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:4px;
+  }
+  #screen-reminders .stats .stat-card:nth-child(1)::before{ background:var(--c-red); }
+  #screen-reminders .stats .stat-card:nth-child(2)::before{ background:var(--c-amber); }
+  #screen-reminders .stats .stat-card:nth-child(3)::before{ background:var(--c-green); }
+  #screen-reminders .stat-value{ font-size:22px; }
+  #screen-reminders .stat-card.due .stat-value{ color:var(--c-red); }
+  #screen-reminders .stat-card:nth-child(2) .stat-value{ color:var(--c-amber); }
+  #screen-reminders .stat-card:nth-child(3) .stat-value{ color:var(--c-green); }
+
+  .screen-header h2{ font-size:24px; }
+
+  /* Primary action button */
+  #addReminderBtn{
+    background:linear-gradient(135deg,#0E9AA7,#3A86FF);
+    box-shadow:0 10px 22px rgba(58,134,255,0.35);
+    border-radius:16px;
+  }
+
+  /* Reminder cards by service category */
+  .reminder-card{
+    border-left:6px solid #CBD5E1;
+    box-shadow:0 8px 20px rgba(11,37,48,0.08);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .reminder-card:hover{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(11,37,48,0.12); }
+  .reminder-card.cat-ro{ border-left-color:var(--c-ro); }
+  .reminder-card.cat-ac{ border-left-color:var(--c-ac); }
+  .reminder-card.cat-car{ border-left-color:var(--c-car); }
+  .reminder-card.cat-other{ border-left-color:var(--c-other); }
+  .reminder-card.cat-ro .rc-plan{ color:var(--c-ro); }
+  .reminder-card.cat-ac .rc-plan{ color:var(--c-ac); }
+  .reminder-card.cat-car .rc-plan{ color:var(--c-car); }
+  .reminder-card.cat-other .rc-plan{ color:var(--c-other); }
+
+  /* Category filter tabs take their category colour when active */
+  #remFilterTabs .filter-tab[data-cat="ro"].active{ background:var(--c-ro); border-color:transparent; color:#fff; }
+  #remFilterTabs .filter-tab[data-cat="ac"].active{ background:var(--c-ac); border-color:transparent; color:#fff; }
+  #remFilterTabs .filter-tab[data-cat="car"].active{ background:var(--c-car); border-color:transparent; color:#fff; }
+  #remFilterTabs .filter-tab[data-cat="other"].active{ background:var(--c-other); border-color:transparent; color:#fff; }
+
+  /* Bottom tab bar */
+  .tab-btn.active{ color:#0E7C86; }
+  .tab-btn.active span:last-child{ font-weight:700; }
+
+  /* ---------- v2: multi-channel messaging, reschedule, advance reminders ---------- */
+  .reminder-status.soon{ background:var(--amber-tint); color:var(--amber); }
+  .chip-row{ padding:0 0 10px; }
+  .chip-row .filter-tab{ font-size:12.5px; }
+  .send-hint{ font-size:12px; color:var(--muted); margin:8px 2px 0; line-height:1.45; }
+  .sheet-sub{ font-size:13px; color:var(--muted); margin:-6px 0 12px; }
+  .field textarea{ resize:vertical; min-height:120px; font-family:inherit; }
+  .progress-line{ font-size:12.5px; color:var(--muted); margin:8px 2px 0; }
+  .progress-track{ height:6px; background:var(--primary-tint); border-radius:999px; overflow:hidden; margin-top:6px; }
+  .progress-fill{ height:100%; background:var(--green); border-radius:999px; transition:width .3s; }
+  .log-list{ list-style:none; padding:0; margin:0; }
+  .log-row{ display:flex; justify-content:space-between; gap:10px; font-size:12.5px; padding:7px 0; border-bottom:1px solid var(--border); }
+  .log-row:last-child{ border-bottom:none; }
+  .quick-days{ display:flex; gap:6px; padding:0 0 12px; }
+  .quick-days .filter-tab{ font-size:12px; }
+</style>
+</head>
+<body>
+<div class="bg-scene" aria-hidden="true"><span class="bg-blob b1"></span><span class="bg-blob b2"></span><span class="bg-blob b3"></span><span class="bg-ring" style="left:12%;top:22%;width:120px;height:120px;animation-delay:-0s"></span><span class="bg-ring" style="left:78%;top:70%;width:180px;height:180px;animation-delay:-3s"></span><span class="bg-ring" style="left:40%;top:88%;width:90px;height:90px;animation-delay:-5s"></span><span class="bg-drop" style="left:8%;width:10px;height:13px;animation-duration:14s;animation-delay:-0s"></span><span class="bg-drop" style="left:14%;width:17px;height:22px;animation-duration:17s;animation-delay:-2s"></span><span class="bg-drop" style="left:22%;width:24px;height:32px;animation-duration:13s;animation-delay:-5s"></span><span class="bg-drop" style="left:30%;width:13px;height:17px;animation-duration:19s;animation-delay:-1s"></span><span class="bg-drop" style="left:40%;width:20px;height:27px;animation-duration:15s;animation-delay:-8s"></span><span class="bg-drop" style="left:50%;width:27px;height:36px;animation-duration:21s;animation-delay:-3s"></span><span class="bg-drop" style="left:58%;width:16px;height:21px;animation-duration:14s;animation-delay:-11s"></span><span class="bg-drop" style="left:66%;width:23px;height:31px;animation-duration:18s;animation-delay:-4s"></span><span class="bg-drop" style="left:74%;width:12px;height:16px;animation-duration:16s;animation-delay:-7s"></span><span class="bg-drop" style="left:82%;width:19px;height:25px;animation-duration:20s;animation-delay:-2s"></span><span class="bg-drop" style="left:90%;width:26px;height:35px;animation-duration:13s;animation-delay:-9s"></span><span class="bg-drop" style="left:18%;width:15px;height:20px;animation-duration:12s;animation-delay:-12s"></span><span class="bg-drop" style="left:46%;width:22px;height:29px;animation-duration:17s;animation-delay:-6s"></span><span class="bg-drop" style="left:70%;width:11px;height:14px;animation-duration:15s;animation-delay:-13s"></span></div>
+<div class="app-frame">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+          <path d="M25.2 7.4a7 7 0 0 0-8.9 8.9L5.6 27.2a2.8 2.8 0 0 0 4 4l10.9-10.7a7 7 0 0 0 8.9-8.9l-3.9 3.9-3.4-.9-.9-3.4 3.9-3.9Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <div>
+        <h1 class="brand-name" id="shopNameDisplay">RO Shop</h1>
+        <p class="brand-tag">Service reminders for RO, AC, car & more</p>
+      </div>
+    </div>
+    <button class="icon-btn icon-btn--on-dark" id="settingsBtn" aria-label="Settings" title="Settings">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.97 7.97 0 0 0 0-3l2-1.6-2-3.4-2.4 1a8 8 0 0 0-2.6-1.5L14 2h-4l-.4 2.5a8 8 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.97 7.97 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a8 8 0 0 0 2.6 1.5L10 22h4l.4-2.5a8 8 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z"/></svg>
+    </button>
+  </header>
+  <div class="svc-strip" aria-label="Service categories">
+    <button class="svc-chip c-ro" data-cat="ro"><span class="svc-ico">💧</span><span>RO</span></button>
+    <button class="svc-chip c-ac" data-cat="ac"><span class="svc-ico">❄️</span><span>AC</span></button>
+    <button class="svc-chip c-car" data-cat="car"><span class="svc-ico">🚗</span><span>Car</span></button>
+    <button class="svc-chip c-other" data-cat="other"><span class="svc-ico">🔧</span><span>Other</span></button>
+  </div>
+  <div class="wave-divider">
+    <svg viewBox="0 0 480 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,9 C100,22 200,2 300,8 C380,13 430,18 480,6 L480,24 L0,24 Z" fill="#EAF3F3"/>
+    </svg>
+  </div>
+
+  <div class="screen" id="screen-customers">
+
+  <section class="stats">
+    <div class="stat-card">
+      <span class="stat-value" id="statTotal">0</span>
+      <span class="stat-label">Customers</span>
+    </div>
+    <div class="stat-card total">
+      <span class="stat-value" id="statAllTime">₹0</span>
+      <span class="stat-label">Total payments received</span>
+    </div>
+    <div class="stat-card paid">
+      <span class="stat-value" id="statMonth">₹0</span>
+      <span class="stat-label">Collected, this month</span>
+    </div>
+    <div class="stat-card due">
+      <span class="stat-value" id="statDue">₹0</span>
+      <span class="stat-label">Pending dues</span>
+    </div>
+  </section>
+
+  <section class="search-row">
+    <input id="searchInput" type="text" placeholder="Search by name or phone" autocomplete="off" />
+  </section>
+
+  <section class="filter-tabs" id="filterTabs">
+    <button class="filter-tab active" data-filter="all">All</button>
+    <button class="filter-tab" data-filter="paid">Payment received</button>
+    <button class="filter-tab" data-filter="due">Payment due</button>
+  </section>
+
+  <div style="padding:0 18px 12px;">
+    <button class="btn-primary full" id="addCustomerBtn">+ Add customer</button>
+  </div>
+
+  <div id="loadingState" class="loading-state">Loading your customer list…</div>
+
+  <main id="customerList" class="customer-list" hidden></main>
+
+  <div id="emptyState" class="empty-state" hidden>
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 4C20 4 9 18.5 9 25.5C9 31.85 13.92 36 20 36C26.08 36 31 31.85 31 25.5C31 18.5 20 4 20 4Z" stroke="#0E7C86" stroke-width="2"/></svg>
+    <h3>No customers yet</h3>
+    <p>Add your first customer to start tracking service payments, dues and reminders.</p>
+  </div>
+
+  </div>
+
+  <!-- ---------- Reminders screen ---------- -->
+  <div class="screen" id="screen-reminders" hidden>
+    <div class="screen-header">
+      <h2>Reminders</h2>
+      <span class="screen-sub">RO, AC, car & other service reminders</span>
+    </div>
+    <section class="stats" style="grid-template-columns:1fr 1fr 1fr;">
+      <div class="stat-card due">
+        <span class="stat-value" id="remStatOverdue">0</span>
+        <span class="stat-label">Overdue</span>
+      </div>
+      <div class="stat-card" style="border-color:var(--amber);">
+        <span class="stat-value" id="remStatToday">0</span>
+        <span class="stat-label">Due today</span>
+      </div>
+      <div class="stat-card total">
+        <span class="stat-value" id="remStatUpcoming">0</span>
+        <span class="stat-label">Upcoming</span>
+      </div>
+    </section>
+    <div style="padding:0 18px 12px;">
+      <button class="btn-primary full" id="addReminderBtn">+ Add reminder</button>
+    </div>
+    <section class="filter-tabs" id="remFilterTabs" style="padding:0 18px 12px;">
+      <button class="filter-tab active" data-cat="all">All</button>
+      <button class="filter-tab" data-cat="ro">RO</button>
+      <button class="filter-tab" data-cat="ac">AC</button>
+      <button class="filter-tab" data-cat="car">Car</button>
+      <button class="filter-tab" data-cat="other">Other</button>
+    </section>
+    <main id="remindersList" class="customer-list" style="padding:0 18px;"></main>
+    <div id="remindersEmptyState" class="empty-state" hidden>
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 4C20 4 9 18.5 9 25.5C9 31.85 13.92 36 20 36C26.08 36 31 31.85 31 25.5C31 18.5 20 4 20 4Z" stroke="#0E7C86" stroke-width="2"/></svg>
+      <h3 id="remEmptyTitle">No reminders set up yet</h3>
+      <p>Tap "+ Add reminder" above, or turn on reminders when adding/editing a customer.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add / Edit customer sheet -->
+<div class="modal-overlay" id="customerModal" hidden>
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title-row">
+      <h2 id="customerModalTitle">Add customer</h2>
+      <button class="icon-btn" id="closeCustomerModal" aria-label="Close">✕</button>
+    </div>
+    <form id="customerForm">
+      <input type="hidden" id="customerId" />
+      <div class="field">
+        <label for="custName">Customer name</label>
+        <input type="text" id="custName" required placeholder="e.g. Rakesh Patel" />
+      </div>
+      <div class="field">
+        <label for="custPhone">Phone number</label>
+        <input type="tel" id="custPhone" required placeholder="e.g. 9876543210" />
+      </div>
+      <div class="field">
+        <label for="custEmail">Email <span style="font-weight:400;">(optional)</span></label>
+        <input type="email" id="custEmail" placeholder="e.g. rakesh@example.com" />
+      </div>
+      <div class="field">
+        <label for="custPlanType">Service type</label>
+        <select id="custPlanType">
+          <option value="">— Select service —</option>
+          <optgroup label="RO / Water purifier">
+            <option value="RO Filter Change">RO Filter Change</option>
+            <option value="RO Service">RO Service (general)</option>
+            <option value="AMC">AMC (Annual Maintenance Contract)</option>
+            <option value="RO Installation">RO Installation</option>
+            <option value="UV Service">UV Service</option>
+            <option value="RO + UV Service">RO + UV Service</option>
+            <option value="Filter + UV Change">Filter + UV Change</option>
+            <option value="Water Purifier Service">Water Purifier Service</option>
+          </optgroup>
+          <optgroup label="AC">
+            <option value="AC Service">AC Service (general)</option>
+            <option value="AC Gas Refill">AC Gas Refill</option>
+            <option value="AC Deep Cleaning">AC Deep Cleaning</option>
+            <option value="AC Installation">AC Installation</option>
+          </optgroup>
+          <optgroup label="Car">
+            <option value="Car Service">Car Service (general)</option>
+            <option value="Car Oil Change">Car Oil Change</option>
+            <option value="Car AMC">Car AMC</option>
+          </optgroup>
+          <optgroup label="Other appliances">
+            <option value="Geyser Service">Geyser Service</option>
+            <option value="Washing Machine Service">Washing Machine Service</option>
+            <option value="Inverter / Battery Service">Inverter / Battery Service</option>
+          </optgroup>
+          <option value="Other">Other / Custom</option>
+        </select>
+      </div>
+      <div class="field" id="custPlanCustomField" hidden>
+        <label for="custPlanCustom">Custom plan name</label>
+        <input type="text" id="custPlanCustom" placeholder="e.g. Ceiling fan service, Solar panel cleaning" />
+      </div>
+      <div class="field">
+        <label for="custModel">Unit / model name <span style="font-weight:400;">(optional)</span></label>
+        <input type="text" id="custModel" placeholder="e.g. Kent Grand, Daikin 1.5 Ton, Maruti Swift" />
+      </div>
+      <div class="field">
+        <label class="checkbox-label" for="custReminderEnabled">
+          <input type="checkbox" id="custReminderEnabled" />
+          Set up service reminders for this service
+        </label>
+      </div>
+      <div class="field" id="planStartField" hidden>
+        <label for="custPlanStart">Service start date</label>
+        <input type="date" id="custPlanStart" />
+        <p class="field-hint">We'll set 4 reminder dates based on the service type (e.g. AC every 3 months, car every 6 months). You and the customer can both be reminded when each one arrives.</p>
+      </div>
+      <div class="field">
+        <label for="custAddress">Address <span style="font-weight:400;">(optional)</span></label>
+        <input type="text" id="custAddress" placeholder="e.g. Satellite, Ahmedabad" />
+      </div>
+      <div class="field" id="amountTypeField">
+        <label>This opening amount is</label>
+        <div class="type-toggle" id="amountTypeToggle">
+          <button type="button" class="filter-tab active" data-type="due">Pending — customer owes this</button>
+          <button type="button" class="filter-tab" data-type="received">Already received</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="custDue" id="custDueLabel">Amount (₹)</label>
+        <input type="number" id="custDue" min="0" step="1" value="0" required />
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-ghost" id="cancelCustomerForm">Cancel</button>
+        <button type="submit" class="btn-primary" id="saveCustomerBtn">Save customer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Customer detail / record payment sheet -->
+<div class="modal-overlay" id="detailModal" hidden>
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="detail-top">
+      <div class="detail-id">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 4C20 4 9 18.5 9 25.5C9 31.85 13.92 36 20 36C26.08 36 31 31.85 31 25.5C31 18.5 20 4 20 4Z" fill="#0E7C86"/></svg>
+        <div>
+          <h2 class="detail-name" id="detailName">—</h2>
+          <p class="detail-phone" id="detailPhone">—</p>
+          <p class="detail-plan" id="detailPlanType"></p>
+          <p class="detail-meta" id="detailModel"></p>
+        </div>
+      </div>
+      <button class="icon-btn" id="closeDetailModal" aria-label="Close">✕</button>
+    </div>
+
+    <div class="detail-actions" style="margin-top:14px;">
+      <button class="btn-ghost" id="editCustomerBtn">Edit details</button>
+      <button class="btn-danger" id="deleteCustomerBtn">Delete</button>
+    </div>
+
+    <div class="due-banner" id="dueBanner">
+      <span class="due-label">Balance due</span>
+      <span class="due-amount" id="detailDue">₹0</span>
+    </div>
+
+    <div class="reminder-section" id="detailReminderSection" hidden>
+      <h3 class="section-label" style="margin-top:0;">Service reminders</h3>
+      <div id="detailProgress"></div>
+      <div id="detailReminderList"></div>
+      <button type="button" class="btn-ghost full" id="renewRemindersBtn">↻ Edit / renew reminder dates</button>
+      <button type="button" class="btn-ghost full" id="addReminderFromDetailBtn" style="margin-top:6px;">+ Set up reminders for this customer</button>
+    </div>
+
+    <h3 class="section-label">Record a payment</h3>
+    <form id="paymentForm">
+      <input type="hidden" id="paymentCustomerId" />
+      <div class="field-row">
+        <div class="field">
+          <label for="paymentAmount">Amount received (₹)</label>
+          <input type="number" id="paymentAmount" min="1" step="1" required />
+        </div>
+        <div class="field">
+          <label for="paymentDate">Date</label>
+          <input type="date" id="paymentDate" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="paymentNote">Note <span style="font-weight:400;">(optional)</span></label>
+        <input type="text" id="paymentNote" placeholder="e.g. Filter change, AMC renewal" />
+      </div>
+      <button type="submit" class="btn-primary full">Record payment & send receipt</button>
+    </form>
+    <p style="font-size:12px; color:var(--muted); margin:6px 2px 0;">After saving, a send window opens with the confirmation already typed out, so you can pick WhatsApp, SMS or email — the customer only receives it once you send it there.</p>
+    <button class="btn-ghost full" id="sendReminderBtn" style="margin-top:10px;">Send due reminder instead</button>
+
+    <div class="divider"></div>
+
+    <h3 class="section-label">Payment history</h3>
+    <ul class="payment-list" id="paymentList"></ul>
+    <h3 class="section-label">Message history</h3>
+    <ul class="log-list" id="msgLog"></ul>
+  </div>
+</div>
+
+<!-- Send update sheet (WhatsApp / SMS / Email) -->
+<div class="modal-overlay" id="sendModal" hidden>
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title-row">
+      <h2 id="sendTitle">Send update</h2>
+      <button class="icon-btn" id="closeSendModal" aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub" id="sendContext"></p>
+    <div id="sendRecipientRow">
+      <h3 class="section-label" style="margin-top:0;">Send to</h3>
+      <div class="filter-tabs chip-row" id="sendRecipients">
+        <button type="button" class="filter-tab" data-recip="customer">Customer</button>
+        <button type="button" class="filter-tab" data-recip="technician">Technician</button>
+        <button type="button" class="filter-tab" data-recip="owner">Shop owner</button>
+      </div>
+    </div>
+    <h3 class="section-label" style="margin-top:0;">Channel</h3>
+    <div class="filter-tabs chip-row" id="sendChannels">
+      <button type="button" class="filter-tab" data-channel="whatsapp">WhatsApp</button>
+      <button type="button" class="filter-tab" data-channel="sms">SMS</button>
+      <button type="button" class="filter-tab" data-channel="email">Email</button>
+    </div>
+    <div class="field">
+      <label for="sendTo">Number / email</label>
+      <input type="text" id="sendTo" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="sendMessage">Message (edit before sending)</label>
+      <textarea id="sendMessage" rows="6"></textarea>
+    </div>
+    <button type="button" class="btn-primary full" id="sendGoBtn">Open WhatsApp</button>
+    <p class="send-hint" id="sendHint">Opens your app with the message ready. Tap send there.</p>
+  </div>
+</div>
+
+<!-- Reschedule sheet -->
+<div class="modal-overlay" id="rescheduleModal" hidden>
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title-row">
+      <h2>Reschedule visit</h2>
+      <button class="icon-btn" id="closeRescheduleModal" aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub" id="reschContext"></p>
+    <div class="quick-days filter-tabs" style="padding:0 0 12px;">
+      <button type="button" class="filter-tab" data-add="7">+1 week</button>
+      <button type="button" class="filter-tab" data-add="14">+2 weeks</button>
+      <button type="button" class="filter-tab" data-add="30">+1 month</button>
+    </div>
+    <div class="field">
+      <label for="reschDate">Or pick a new date</label>
+      <input type="date" id="reschDate" />
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn-ghost" id="cancelReschedule">Cancel</button>
+      <button type="button" class="btn-primary" id="saveReschedule">Move visit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings sheet -->
+<div class="modal-overlay" id="settingsModal" hidden>
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title-row">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="closeSettingsModal" aria-label="Close">✕</button>
+    </div>
+    <div class="field">
+      <label for="shopNameInput">Shop name</label>
+      <input type="text" id="shopNameInput" placeholder="e.g. Shree Ganesh RO Care" />
+    </div>
+    <div class="field">
+      <label for="ownerPhoneInput">Shop owner WhatsApp number</label>
+      <input type="tel" id="ownerPhoneInput" placeholder="e.g. 9876543210" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="techNameInput">Technician name</label>
+        <input type="text" id="techNameInput" placeholder="e.g. Imran" />
+      </div>
+      <div class="field">
+        <label for="techPhoneInput">Technician phone</label>
+        <input type="tel" id="techPhoneInput" placeholder="e.g. 9123456780" />
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="advanceDaysInput">Remind days before</label>
+        <input type="number" id="advanceDaysInput" min="0" max="14" step="1" />
+      </div>
+      <div class="field">
+        <label for="channelInput">Default channel</label>
+        <select id="channelInput">
+          <option value="whatsapp">WhatsApp</option>
+          <option value="sms">SMS</option>
+          <option value="email">Email</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary full" id="saveSettingsBtn">Save</button>
+    <div class="divider"></div>
+    <p style="font-size:12.5px; color:var(--muted); line-height:1.5;">
+      All data (customers and reminders) is saved in this browser, on this phone/device, so it will still be here next time you open this file. Clearing your browser's data or switching phones will erase it — use the backup button below regularly to keep a safe copy.
+    </p>
+    <div class="form-actions" style="margin-top:12px;">
+      <button class="btn-ghost" id="exportCsvBtn" style="flex:1;">Export records (CSV)</button>
+      <button class="btn-ghost" id="backupJsonBtn" style="flex:1;">Backup (file)</button>
+    </div>
+    <label class="btn-ghost full" for="restoreFileInput" style="display:block; text-align:center; margin-top:10px; cursor:pointer;">Restore from backup file</label>
+    <input type="file" id="restoreFileInput" accept="application/json" hidden />
+    <div class="divider"></div>
+    <button class="btn-danger" id="resetDataBtn" style="width:100%;">Erase all data</button>
+  </div>
+</div>
+
+<!-- Add reminder sheet -->
+<div class="modal-overlay" id="reminderSetupModal" hidden>
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title-row">
+      <h2>Add reminder</h2>
+      <button class="icon-btn" id="closeReminderSetupModal" aria-label="Close">✕</button>
+    </div>
+    <form id="reminderSetupForm" novalidate>
+      <div class="field">
+        <label for="remSetupCustomerSearch">Customer name</label>
+        <input type="text" id="remSetupCustomerSearch" placeholder="Type customer name…" autocomplete="off" />
+        <div id="remSetupCustomerSuggestions" class="customer-suggestions" hidden></div>
+        <input type="hidden" id="remSetupCustomer" />
+      </div>
+      <div class="field">
+        <label for="remSetupServiceType">Service type</label>
+        <select id="remSetupServiceType" required>
+          <option value="">— Select service —</option>
+          <optgroup label="RO / Water purifier">
+            <option value="RO Service">RO Service (general)</option>
+            <option value="RO Filter Change">RO Filter Change</option>
+            <option value="AMC">AMC (Annual Maintenance Contract)</option>
+            <option value="UV Service">UV Service</option>
+            <option value="RO + UV Service">RO + UV Service</option>
+            <option value="Water Purifier Service">Water Purifier Service</option>
+          </optgroup>
+          <optgroup label="AC">
+            <option value="AC Service">AC Service (general)</option>
+            <option value="AC Gas Refill">AC Gas Refill</option>
+            <option value="AC Deep Cleaning">AC Deep Cleaning</option>
+          </optgroup>
+          <optgroup label="Car">
+            <option value="Car Service">Car Service (general)</option>
+            <option value="Car Oil Change">Car Oil Change</option>
+            <option value="Car AMC">Car AMC</option>
+          </optgroup>
+          <optgroup label="Other appliances">
+            <option value="Geyser Service">Geyser Service</option>
+            <option value="Washing Machine Service">Washing Machine Service</option>
+            <option value="Inverter / Battery Service">Inverter / Battery Service</option>
+          </optgroup>
+          <option value="Other">Other / Custom</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="remSetupServiceDesc">Service / product description</label>
+        <input type="text" id="remSetupServiceDesc" placeholder="e.g. RO membrane change, AC gas top-up, car oil change" />
+      </div>
+      <div class="field">
+        <label for="remSetupInterval">Remind every</label>
+        <div class="interval-selector" id="intervalSelector">
+          <button type="button" class="interval-btn active" data-months="1">1 month</button>
+          <button type="button" class="interval-btn" data-months="2">2 months</button>
+          <button type="button" class="interval-btn active-default" data-months="3">3 months</button>
+          <button type="button" class="interval-btn" data-months="4">4 months</button>
+          <button type="button" class="interval-btn" data-months="6">6 months</button>
+          <button type="button" class="interval-btn" data-months="12">12 months</button>
+        </div>
+        <input type="hidden" id="remSetupInterval" value="3" />
+        <p class="field-hint" id="intervalHint">4 visits · every 3 months · covers 12 months</p>
+      </div>
+      <div class="field">
+        <label for="remSetupStart">Service start date</label>
+        <input type="date" id="remSetupStart" required />
+        <p class="field-hint">Dates below are auto-calculated from your start date and interval. Adjust any date if needed.</p>
+      </div>
+
+      <div class="rem-visit-block">
+        <div class="rem-visit-header"><span class="rem-visit-num">1st visit</span></div>
+        <div class="field">
+          <label for="remSetupDate1">Date</label>
+          <input type="date" id="remSetupDate1" required />
+        </div>
+      </div>
+
+      <div class="rem-visit-block">
+        <div class="rem-visit-header"><span class="rem-visit-num">2nd visit</span></div>
+        <div class="field">
+          <label for="remSetupDate2">Date</label>
+          <input type="date" id="remSetupDate2" required />
+        </div>
+      </div>
+
+      <div class="rem-visit-block">
+        <div class="rem-visit-header"><span class="rem-visit-num">3rd visit</span></div>
+        <div class="field">
+          <label for="remSetupDate3">Date</label>
+          <input type="date" id="remSetupDate3" required />
+        </div>
+      </div>
+
+      <div class="rem-visit-block">
+        <div class="rem-visit-header"><span class="rem-visit-num">4th visit</span></div>
+        <div class="field">
+          <label for="remSetupDate4">Date</label>
+          <input type="date" id="remSetupDate4" required />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-ghost" id="cancelReminderSetupForm">Cancel</button>
+        <button type="submit" class="btn-primary" id="saveReminderSetupBtn">Save reminders</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<nav class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-screen="customers">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>
+    <span>Customers</span>
+  </button>
+  <button class="tab-btn" data-screen="reminders">
+    <span class="tab-btn-icon-wrap">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 3 1 5 2 6H4c1-1 2-3 2-6Z"/><path d="M9.5 19a2.5 2.5 0 0 0 5 0"/></svg>
+      <span class="tab-badge" id="reminderBadge" hidden>0</span>
+    </span>
+    <span>Reminders</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" hidden></div>
+
+<div class="sms-banner" id="smsBanner" hidden>
+  <div class="sms-banner-row">
+    <p class="sms-banner-text" id="smsBannerText">Tap below to open your SMS app with the message ready.</p>
+    <button class="icon-btn" id="smsBannerClose" aria-label="Dismiss">✕</button>
+  </div>
+  <a id="smsBannerLink" class="btn-primary full" href="sms:" style="text-decoration:none; display:block; text-align:center;">Tap to open SMS app</a>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+
+  var customers = [];
+  var settings = { shopName: "RO Shop" };
+  var activeDetailId = null;
+  var activeFilter = "all";
+  var remCategory = "all";
+
+  // Groups a service type into a category used for filtering and icons.
+  function serviceCategory(planType){
+    var p = (planType || "").toLowerCase();
+    if(/\bcar\b/.test(p)) return "car";
+    if(/\bac\b|air ?con/.test(p)) return "ac";
+    if(/\bro\b|\buv\b|filter|water|purif|amc/.test(p)) return "ro";
+    return "other";
+  }
+  function serviceIcon(planType){
+    var map = { ro: "💧", ac: "❄️", car: "🚗", other: "🔧" };
+    return map[serviceCategory(planType)];
+  }
+  // Suggested gap (months) between visits for each service type.
+  function defaultIntervalFor(planType){
+    var cat = serviceCategory(planType);
+    return (cat === "ac" || cat === "ro") ? 3 : 6;
+  }
+  function matchesRemCategory(item){
+    return remCategory === "all" || serviceCategory(item.customer.planType) === remCategory;
+  }
+  var activeScreen = "customers";
+
+  // ---------- storage helpers (saved by the Python server in data/store.json) ----------
+  var STORAGE_OK = true;
+  async function apiGet(path, fallback){
+    try{
+      var r = await fetch(path);
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }catch(e){
+      showToast("Cannot reach the server. Is app.py running?", 4000);
+      return fallback;
+    }
+  }
+  async function apiPut(path, body){
+    try{
+      var r = await fetch(path, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if(!r.ok) throw new Error("HTTP " + r.status);
+    }catch(e){
+      showToast("Could not save. Is app.py still running?", 4000);
+    }
+  }
+  async function loadCustomers(){ return await apiGet("/api/customers", []); }
+  async function saveCustomers(){ await apiPut("/api/customers", customers); }
+  async function loadSettings(){ return await apiGet("/api/settings", { shopName: "RO Shop" }); }
+  async function saveSettings(){ await apiPut("/api/settings", settings); }
+
+  function escapeHtml(str){
+    return String(str == null ? "" : str)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function fmtMoney(n){
+    n = Math.round(Number(n) || 0);
+    return "₹" + n.toLocaleString('en-IN');
+  }
+  function fmtDate(iso){
+    if(!iso) return "";
+    var d = new Date(iso + "T00:00:00");
+    if(isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+  }
+  function todayISO(){
+    var d = new Date();
+    var m = String(d.getMonth()+1).padStart(2,'0');
+    var day = String(d.getDate()).padStart(2,'0');
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function dateToISO(d){
+    var m = String(d.getMonth()+1).padStart(2,'0');
+    var day = String(d.getDate()).padStart(2,'0');
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function addMonthsISO(iso, n){
+    var d = new Date(iso + "T00:00:00");
+    var targetMonth = d.getMonth() + n;
+    var result = new Date(d.getFullYear(), targetMonth, d.getDate());
+    // Guard against month-end overflow (e.g. Jan 31 + 1 month rolling into March)
+    if(result.getMonth() !== ((targetMonth % 12) + 12) % 12){
+      result = new Date(d.getFullYear(), targetMonth + 1, 0);
+    }
+    return dateToISO(result);
+  }
+  function computeReminders(startISO, interval){
+    interval = interval || 3;
+    return [1,2,3,4].map(function(n){
+      return { id: genId(), date: addMonthsISO(startISO, n * interval), done: false, description: "" };
+    });
+  }
+  function daysBetween(aISO, bISO){
+    var a = new Date(aISO + "T00:00:00");
+    var b = new Date(bISO + "T00:00:00");
+    return Math.round((b - a) / 86400000);
+  }
+  function reminderStatus(dateISO, done){
+    if(done) return { cssClass: "done", label: "Done" };
+    var diff = daysBetween(todayISO(), dateISO);
+    if(diff < 0) return { cssClass: "overdue", label: "Overdue " + Math.abs(diff) + "d" };
+    if(diff === 0) return { cssClass: "today", label: "Due today" };
+    if(diff <= (Number(settings.advanceDays) || 0)) return { cssClass: "soon", label: "Due in " + diff + "d" };
+    return { cssClass: "upcoming", label: "In " + diff + "d" };
+  }
+  function genId(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  }
+  function showToast(msg, duration){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function(){ t.hidden = true; }, duration || 2600);
+  }
+  function findCustomer(id){
+    for(var i=0;i<customers.length;i++) if(customers[i].id === id) return customers[i];
+    return null;
+  }
+
+  function buildSmsLink(phone, message){
+    var ua = navigator.userAgent.toLowerCase();
+    var isIOS = /iphone|ipad|ipod/.test(ua);
+    var sep = isIOS ? "&" : "?";
+    var cleanPhone = String(phone).replace(/[^\d+]/g,"");
+    return "sms:" + cleanPhone + sep + "body=" + encodeURIComponent(message);
+  }
+  function showSmsPrompt(phone, message, label){
+    var link = buildSmsLink(phone, message);
+    var bannerLink = document.getElementById('smsBannerLink');
+    bannerLink.href = link;
+    document.getElementById('smsBannerText').textContent = label || "Tap below to open your SMS app with the message ready.";
+    document.getElementById('smsBanner').hidden = false;
+  }
+  function hideSmsPrompt(){
+    document.getElementById('smsBanner').hidden = true;
+  }
+
+  // ---------- rendering ----------
+  function renderStats(){
+    document.getElementById('statTotal').textContent = customers.length;
+    var totalDue = customers.reduce(function(sum,c){ return sum + (Number(c.dueAmount)||0); }, 0);
+    document.getElementById('statDue').textContent = fmtMoney(totalDue);
+
+    var now = new Date();
+    var monthCollected = 0;
+    var allTimeCollected = 0;
+    customers.forEach(function(c){
+      (c.payments||[]).forEach(function(p){
+        allTimeCollected += Number(p.amount)||0;
+        var d = new Date(p.date + "T00:00:00");
+        if(d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()){
+          monthCollected += Number(p.amount)||0;
+        }
+      });
+    });
+    document.getElementById('statMonth').textContent = fmtMoney(monthCollected);
+    document.getElementById('statAllTime').textContent = fmtMoney(allTimeCollected);
+  }
+
+  function dropletSvg(filled){
+    return '<svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M20 4C20 4 9 18.5 9 25.5C9 31.85 13.92 36 20 36C26.08 36 31 31.85 31 25.5C31 18.5 20 4 20 4Z" ' +
+      (filled ? 'fill="#16794F"' : 'fill="none" stroke="#B9690C" stroke-width="2.2"') + '/></svg>';
+  }
+
+  function renderList(){
+    var listEl = document.getElementById('customerList');
+    var emptyEl = document.getElementById('emptyState');
+    var loadingEl = document.getElementById('loadingState');
+    loadingEl.hidden = true;
+
+    var query = (document.getElementById('searchInput').value || "").trim().toLowerCase();
+    var filtered = customers.filter(function(c){
+      var due = Number(c.dueAmount)||0;
+      if(activeFilter === 'paid' && due > 0) return false;
+      if(activeFilter === 'due' && due <= 0) return false;
+      if(!query) return true;
+      return (c.name||"").toLowerCase().indexOf(query) !== -1 ||
+             (c.phone||"").toLowerCase().indexOf(query) !== -1;
+    });
+
+    if(customers.length === 0){
+      listEl.hidden = true;
+      emptyEl.hidden = false;
+      listEl.innerHTML = "";
+      return;
+    }
+    emptyEl.hidden = true;
+    listEl.hidden = false;
+
+    if(filtered.length === 0){
+      var emptyMsg = query
+        ? 'No matches for "' + escapeHtml(query) + '".'
+        : (activeFilter === 'paid' ? "No customers with payments fully received yet." :
+           activeFilter === 'due' ? "No customers with payment due. Nice!" : "No customers found.");
+      listEl.innerHTML = '<p class="muted-line" style="text-align:center; padding:20px 0;">' + emptyMsg + '</p>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(function(c){
+      var due = Number(c.dueAmount)||0;
+      return '<div class="customer-card" data-id="' + c.id + '">' +
+        '<div class="card-left">' +
+          '<span class="droplet">' + dropletSvg(due <= 0) + '</span>' +
+          '<div class="card-info">' +
+            '<p class="card-name">' + escapeHtml(c.name) + '</p>' +
+            '<p class="card-meta">' + escapeHtml(c.phone) +
+              (c.planType ? ' · <span style="color:var(--primary-dark);font-weight:600;">' + escapeHtml(c.planType) + '</span>' : '') +
+              (c.roModel ? ' · ' + escapeHtml(c.roModel) : '') +
+            '</p>' +
+          '</div>' +
+        '</div>' +
+        '<span class="card-due ' + (due>0?'due':'paid') + '">' + (due>0 ? fmtMoney(due) : 'Paid up') + '</span>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderAll(){
+    renderStats();
+    renderList();
+    renderRemindersTab();
+  }
+
+  var MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+  // ---------- reminders ----------
+  function collectPendingReminders(){
+    var out = [];
+    customers.forEach(function(c){
+      if(!c.reminderEnabled || !c.reminders) return;
+      c.reminders.forEach(function(r){
+        if(!r.done) out.push({ reminder: r, customer: c });
+      });
+    });
+    out.sort(function(a,b){ return a.reminder.date.localeCompare(b.reminder.date); });
+    return out;
+  }
+
+  function renderRemindersTab(){
+    var allPending = collectPendingReminders();
+    var pending = allPending.filter(matchesRemCategory);
+    var overdueCount = 0, todayCount = 0, upcomingCount = 0;
+    pending.forEach(function(item){
+      var st = reminderStatus(item.reminder.date, false);
+      if(st.cssClass === "overdue") overdueCount++;
+      else if(st.cssClass === "today") todayCount++;
+      else upcomingCount++;
+    });
+    document.getElementById('remStatOverdue').textContent = overdueCount;
+    document.getElementById('remStatToday').textContent = todayCount;
+    document.getElementById('remStatUpcoming').textContent = upcomingCount;
+
+    var badge = document.getElementById('reminderBadge');
+    var urgent = allPending.filter(function(it){
+      var s = reminderStatus(it.reminder.date, false).cssClass;
+      return s === "overdue" || s === "today";
+    }).length;
+    if(urgent > 0){ badge.hidden = false; badge.textContent = urgent > 99 ? "99+" : urgent; }
+    else { badge.hidden = true; }
+
+    var listEl = document.getElementById('remindersList');
+    var emptyEl = document.getElementById('remindersEmptyState');
+    if(pending.length === 0){
+      listEl.innerHTML = "";
+      document.getElementById('remEmptyTitle').textContent = allPending.length ? "Nothing in this category" : "No reminders set up yet";
+      emptyEl.hidden = false;
+      return;
+    }
+    emptyEl.hidden = true;
+    var customerVisitCount = {};
+    listEl.innerHTML = pending.map(function(item){
+      var st = reminderStatus(item.reminder.date, false);
+      var c = item.customer;
+      customerVisitCount[c.id] = (customerVisitCount[c.id] || 0) + 1;
+      var visitNum = customerVisitCount[c.id];
+      var ordinals = ['1st','2nd','3rd','4th'];
+      var visitLabel = (ordinals[visitNum-1] || (visitNum+'th')) + ' service visit';
+      return '<div class="reminder-card cat-' + serviceCategory(c.planType) + '" data-reminder-id="' + item.reminder.id + '" data-customer-id="' + c.id + '">' +
+        '<div class="reminder-card-top">' +
+          '<div class="reminder-card-left">' +
+            '<div class="rc-name">' + escapeHtml(c.name) + '</div>' +
+              '<div class="rc-plan">' +
+              serviceIcon(c.planType) + ' ' + escapeHtml(c.planType || c.roModel || 'Service') +
+            '</div>' +
+            '<div class="rc-phone">📞 ' + escapeHtml(c.phone) + '</div>' +
+          '</div>' +
+          '<span class="reminder-status ' + st.cssClass + '">' + st.label + '</span>' +
+        '</div>' +
+        '<div class="reminder-card-bottom">' +
+          '<div class="rc-visit">' +
+            '<span class="rc-visit-label">' + visitLabel + '</span>' +
+            '<span class="rc-visit-date">' + fmtDate(item.reminder.date) + '</span>' +
+            (item.reminder.description ? '<span class="rc-visit-desc">' + escapeHtml(item.reminder.description) + '</span>' : '') +
+          '</div>' +
+          '<div class="reminder-actions">' + reschedBtnHtml() +
+            '<button type="button" class="icon-btn rem-sms-btn" title="Send SMS reminder to customer" aria-label="Send SMS">' +
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E7C86" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg>' +
+            '</button>' +
+            '<button type="button" class="icon-btn rem-done-btn" title="Mark service done" aria-label="Mark done">' +
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16794F" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function reminderSmsText(customer, reminderObj){
+    // reminderObj can be passed as the full reminder, or just a date string for backward compat
+    var dateISO = (typeof reminderObj === 'string') ? reminderObj : reminderObj.date;
+    var desc = (reminderObj && reminderObj.description) ? reminderObj.description : "";
+    var plan = customer.planType || customer.roModel || "your unit";
+    var serviceDetail = desc ? desc : plan;
+    return settings.shopName + ": Dear " + customer.name + ", this is a friendly reminder that your " +
+      serviceDetail + " is due around " + fmtDate(dateISO) +
+      ". Please let us know a convenient time. Thank you!";
+  }
+
+  async function markReminderDone(customerId, reminderId){
+    var c = findCustomer(customerId);
+    if(!c || !c.reminders) return;
+    var r = c.reminders.find(function(x){ return x.id === reminderId; });
+    if(!r) return;
+    r.done = true;
+    await saveCustomers();
+    renderAll();
+    if(activeDetailId === customerId) renderDetailReminders(c);
+    var allDone = c.reminders.length > 0 && c.reminders.every(function(x){ return x.done; });
+    if(allDone && !c.contractComplete){
+      c.contractComplete = true;
+      await saveCustomers();
+      renderAll();
+      if(activeDetailId === customerId) renderDetailReminders(c);
+      openSendModal(c.id, "renewal", null);
+    }
+  }
+
+  function renderDetailReminders(customer){
+    var section = document.getElementById('detailReminderSection');
+    var listEl = document.getElementById('detailReminderList');
+    if(!customer.reminderEnabled || !customer.reminders || customer.reminders.length === 0){
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    renderProgress(customer);
+    var ordinals = ["1st","2nd","3rd","4th"];
+    listEl.innerHTML = customer.reminders.map(function(r, i){
+      var st = reminderStatus(r.date, r.done);
+      return '<div class="reminder-row" data-reminder-id="' + r.id + '">' +
+        '<div class="r-info">' +
+          '<div class="r-date">' + (ordinals[i]||'') + ' · ' + fmtDate(r.date) + '</div>' +
+          (r.description ? '<div class="r-name">' + escapeHtml(r.description) + '</div>' : '') +
+        '</div>' +
+        '<span class="reminder-status ' + st.cssClass + '">' + st.label + '</span>' +
+        '<div class="reminder-actions">' +
+          (r.done ? '' : reschedBtnHtml() +
+            '<button type="button" class="icon-btn rem-sms-btn" title="Send SMS" aria-label="Send SMS">' +
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E7C86" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg>' +
+            '</button>' +
+            '<button type="button" class="icon-btn rem-done-btn" title="Mark done" aria-label="Mark done">' +
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16794F" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>' +
+            '</button>'
+          ) +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  async function handleRenewReminders(){
+    openReminderSetupModal(activeDetailId);
+  }
+
+  // ---------- reminder setup modal ----------
+  function setupReminderCustomerSearch(){
+    var searchEl = document.getElementById('remSetupCustomerSearch');
+    var hiddenEl = document.getElementById('remSetupCustomer');
+    var sugEl    = document.getElementById('remSetupCustomerSuggestions');
+
+    function showSuggestions(query){
+      var q = query.trim().toLowerCase();
+      if(!q){ sugEl.hidden = true; sugEl.innerHTML = ""; return; }
+      var matches = customers.filter(function(c){
+        return c.name.toLowerCase().indexOf(q) !== -1 || c.phone.indexOf(q) !== -1;
+      }).slice(0, 6);
+      if(matches.length === 0){ sugEl.hidden = true; sugEl.innerHTML = ""; return; }
+      sugEl.innerHTML = matches.map(function(c){
+        return '<div class="customer-suggestion-item" data-id="' + c.id + '">' +
+          '<div class="s-name">' + escapeHtml(c.name) + '</div>' +
+          '<div class="s-meta">' + escapeHtml(c.phone) + (c.planType ? ' · ' + escapeHtml(c.planType) : '') + '</div>' +
+        '</div>';
+      }).join("");
+      sugEl.hidden = false;
+    }
+
+    searchEl.addEventListener('input', function(){ showSuggestions(this.value); });
+    searchEl.addEventListener('focus', function(){ if(this.value) showSuggestions(this.value); });
+
+    sugEl.addEventListener('click', function(e){
+      var item = e.target.closest('.customer-suggestion-item');
+      if(!item) return;
+      var id = item.getAttribute('data-id');
+      var c = findCustomer(id);
+      if(!c) return;
+      hiddenEl.value = id;
+      searchEl.value = c.name;
+      sugEl.hidden = true;
+      // Auto-fill service desc, plan start and dates from existing data
+      var existingDesc = c.serviceDescription || "";
+      if(!existingDesc && c.reminders && c.reminders.length > 0){
+        for(var i=0;i<c.reminders.length;i++){
+          if(c.reminders[i].description){ existingDesc = c.reminders[i].description; break; }
+        }
+      }
+      document.getElementById('remSetupServiceDesc').value = existingDesc;
+      applyServiceTypeToForm(c.planType);
+      if(c.planStartDate){
+        document.getElementById('remSetupStart').value = c.planStartDate;
+        if(c.reminders && c.reminders.length === 4){
+          c.reminders.forEach(function(r, i){
+            document.getElementById('remSetupDate'+(i+1)).value = r.date;
+          });
+        } else {
+          fillReminderDates(c.planStartDate);
+        }
+      } else {
+        var today = todayISO();
+        document.getElementById('remSetupStart').value = today;
+        fillReminderDates(today);
+      }
+    });
+
+    // Hide suggestions on outside click
+    document.addEventListener('click', function(ev){
+      if(!searchEl.contains(ev.target) && !sugEl.contains(ev.target)){
+        sugEl.hidden = true;
+      }
+    });
+  }
+
+  // Puts a saved service type into the reminder form's dropdown.
+  function applyServiceTypeToForm(planType){
+    var sel = document.getElementById('remSetupServiceType');
+    var known = Array.from(sel.options).some(function(o){ return o.value === planType; });
+    sel.value = known ? planType : (planType ? "Other" : "");
+  }
+
+  function fillReminderDates(startISO){
+    var interval = Number(document.getElementById('remSetupInterval').value) || 3;
+    var dates = [1,2,3,4].map(function(n){ return addMonthsISO(startISO, n * interval); });
+    document.getElementById('remSetupDate1').value = dates[0];
+    document.getElementById('remSetupDate2').value = dates[1];
+    document.getElementById('remSetupDate3').value = dates[2];
+    document.getElementById('remSetupDate4').value = dates[3];
+    updateIntervalHint(interval);
+  }
+
+  function updateIntervalHint(interval){
+    var total = interval * 4;
+    var unit = interval === 1 ? "month" : "months";
+    document.getElementById('intervalHint').textContent =
+      "4 visits · every " + interval + " " + unit + " · covers " + total + " months";
+  }
+
+  function setIntervalSelector(months){
+    document.getElementById('remSetupInterval').value = months;
+    document.querySelectorAll('.interval-btn').forEach(function(b){
+      b.classList.toggle('active', Number(b.getAttribute('data-months')) === months);
+    });
+    updateIntervalHint(months);
+  }
+
+  function openReminderSetupModal(preselectedCustomerId){
+    document.getElementById('reminderSetupForm').reset();
+    document.getElementById('remSetupCustomer').value = "";
+    document.getElementById('remSetupCustomerSearch').value = "";
+    document.getElementById('remSetupCustomerSuggestions').hidden = true;
+
+    setIntervalSelector(3);
+    var start = todayISO();
+    document.getElementById('remSetupStart').value = start;
+    document.getElementById('remSetupServiceDesc').value = "";
+    document.getElementById('remSetupServiceType').value = "";
+    fillReminderDates(start);
+
+    if(preselectedCustomerId){
+      var c = findCustomer(preselectedCustomerId);
+      if(c){
+        document.getElementById('remSetupCustomer').value = c.id;
+        document.getElementById('remSetupCustomerSearch').value = c.name;
+        var existingDesc = c.serviceDescription || "";
+        if(!existingDesc && c.reminders && c.reminders.length > 0){
+          for(var i=0;i<c.reminders.length;i++){
+            if(c.reminders[i].description){ existingDesc = c.reminders[i].description; break; }
+          }
+        }
+        document.getElementById('remSetupServiceDesc').value = existingDesc;
+        applyServiceTypeToForm(c.planType);
+        // Restore interval from saved data if present
+        setIntervalSelector(c.reminderInterval || defaultIntervalFor(c.planType));
+        if(c.planStartDate){
+          document.getElementById('remSetupStart').value = c.planStartDate;
+          if(c.reminders && c.reminders.length === 4){
+            c.reminders.forEach(function(r, i){
+              document.getElementById('remSetupDate'+(i+1)).value = r.date;
+            });
+          } else {
+            fillReminderDates(c.planStartDate);
+          }
+        }
+      }
+    }
+    showModal(document.getElementById('reminderSetupModal'));
+  }
+
+  async function handleReminderSetupSubmit(e){
+    e.preventDefault();
+    var customerId = document.getElementById('remSetupCustomer').value;
+    var startDate  = document.getElementById('remSetupStart').value;
+    var serviceType = document.getElementById('remSetupServiceType').value;
+    var serviceDesc = document.getElementById('remSetupServiceDesc').value.trim();
+    var interval = Number(document.getElementById('remSetupInterval').value) || 3;
+    var d1 = document.getElementById('remSetupDate1').value;
+    var d2 = document.getElementById('remSetupDate2').value;
+    var d3 = document.getElementById('remSetupDate3').value;
+    var d4 = document.getElementById('remSetupDate4').value;
+
+    if(!customerId){
+      showToast("Please type a name and pick a customer from the list.");
+      document.getElementById('remSetupCustomerSearch').focus();
+      return;
+    }
+    if(!serviceType){
+      showToast("Please choose a service type (RO, AC, car, etc.).");
+      document.getElementById('remSetupServiceType').focus();
+      return;
+    }
+    if(!d1||!d2||!d3||!d4){ showToast("Please fill all four reminder dates."); return; }
+
+    var dates = [d1,d2,d3,d4];
+    for(var i=1;i<dates.length;i++){
+      if(dates[i] <= dates[i-1]){
+        showToast("Each reminder date must be later than the previous one."); return;
+      }
+    }
+
+    var c = findCustomer(customerId);
+    if(!c){ showToast("Customer not found."); return; }
+
+    c.planType = serviceType;
+    c.reminderEnabled = true;
+    c.planStartDate = startDate;
+    c.serviceDescription = serviceDesc;
+    c.reminderInterval = interval;
+    c.contractComplete = false;
+    c.reminders = dates.map(function(dt){
+      return { id: genId(), date: dt, done: false, description: serviceDesc || serviceType };
+    });
+
+    await saveCustomers();
+    renderAll();
+    hideModal(document.getElementById('reminderSetupModal'));
+    showToast("4 reminders saved for " + c.name + ".");
+
+    var intervalUnit = interval === 1 ? "month" : "months";
+    var ordinals = ["1st","2nd","3rd","4th"];
+    var scheduleLines = dates.map(function(dt, i){
+      return ordinals[i] + ": " + fmtDate(dt);
+    }).join(", ");
+    var msg = settings.shopName + ": Dear " + c.name + ", your " + (c.planType || "service") + " schedule" +
+      (serviceDesc ? " for " + serviceDesc : "") + " has been set up (every " + interval + " " + intervalUnit + "). " +
+      scheduleLines + ". We will remind you before each visit. Thank you!";
+    openSendModal(c.id, "schedule", null, msg);
+  }
+
+
+  // ---------- messaging: channels, templates, history ----------
+  var sendCtx = null;   // { customerId, type, reminderId, text, recipient, channel }
+  var reschCtx = null;  // { customerId, reminderId }
+  var TYPE_LABEL = {
+    reminder: "Visit reminder",
+    balance: "Balance reminder",
+    payment: "Payment receipt",
+    schedule: "Schedule confirmation",
+    reschedule: "Visit rescheduled",
+    renewal: "Renewal offer"
+  };
+  var CHANNEL_NAME = { whatsapp: "WhatsApp", sms: "SMS", email: "email" };
+
+  // WhatsApp wants digits only with country code; Indian 10-digit numbers get 91 added.
+  function toWaNumber(phone){
+    var d = String(phone || "").replace(/\D/g, "");
+    if(d.length === 10) d = "91" + d;
+    if(d.length === 11 && d.charAt(0) === "0") d = "91" + d.slice(1);
+    return d;
+  }
+  function visitOrdinal(customer, reminderId){
+    var idx = (customer.reminders || []).findIndex(function(x){ return x.id === reminderId; });
+    var ords = ["1st","2nd","3rd","4th"];
+    return idx >= 0 ? (ords[idx] || (idx + 1) + "th") : "";
+  }
+  function addDaysISO(iso, n){
+    var d = new Date(iso + "T00:00:00");
+    d.setDate(d.getDate() + n);
+    return dateToISO(d);
+  }
+  function reschedBtnHtml(){
+    return '<button type="button" class="icon-btn rem-resched-btn" title="Reschedule visit" aria-label="Reschedule">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B9690C" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>' +
+      '</button>';
+  }
+  function sendRecipientsFor(type){
+    return (type === "reminder" || type === "reschedule") ? ["customer", "technician", "owner"] : ["customer"];
+  }
+  function sendDefaultTo(c, recip, channel){
+    if(recip === "technician") return settings.techPhone || "";
+    if(recip === "owner") return settings.ownerPhone || "";
+    return channel === "email" ? (c.email || "") : (c.phone || "");
+  }
+
+  // Message text per type and recipient. Customer-facing text may be passed in as a preset.
+  function buildMessage(type, c, r, recip){
+    var shop = settings.shopName || "RO Shop";
+    var plan = c.planType || c.roModel || "service";
+    var what = (r && r.description) ? r.description : plan;
+    var when = r ? fmtDate(r.date) : "";
+    var ord = r ? visitOrdinal(c, r.id) : "";
+
+    if(recip === "technician"){
+      return shop + ": Visit due " + when + " for " + c.name + " (" + c.phone + ")" +
+        (c.address ? ", " + c.address : "") + ". " + ord + " visit: " + what + ". Please confirm you can attend. Thank you!";
+    }
+    if(recip === "owner"){
+      return shop + " update: " + c.name + "'s " + ord + " visit (" + what + ") is due " + when +
+        ". Technician: " + (settings.techName || "not assigned") + ".";
+    }
+    if(type === "renewal"){
+      return shop + ": Dear " + c.name + ", all 4 visits of your " + plan + " contract are complete. " +
+        "Would you like to renew for another year? Reply YES and we will set up your schedule. Thank you for choosing " + shop + "!";
+    }
+    if(type === "reschedule"){
+      return shop + ": Dear " + c.name + ", your " + ord + " service visit (" + what + ") has been moved to " + when +
+        ". Reply here if this does not suit you. Thank you!";
+    }
+    return shop + ": Dear " + c.name + ", a friendly reminder that your " + ord + " service visit (" + what +
+      ") is due around " + when + ". Please let us know a convenient time. Thank you!";
+  }
+
+  function openSendModal(customerId, type, reminderId, presetText){
+    var c = findCustomer(customerId);
+    if(!c) return;
+    var r = reminderId ? (c.reminders || []).find(function(x){ return x.id === reminderId; }) : null;
+    sendCtx = {
+      customerId: customerId,
+      type: type,
+      reminderId: r ? r.id : null,
+      text: presetText || null,
+      recipient: "customer",
+      channel: settings.channel || "whatsapp"
+    };
+    document.getElementById('sendTitle').textContent = TYPE_LABEL[type] || "Send update";
+    document.getElementById('sendContext').textContent = c.name +
+      (r ? " · " + visitOrdinal(c, r.id) + " visit · " + fmtDate(r.date) : (c.phone ? " · " + c.phone : ""));
+    refreshSendFields(true);
+    showModal(document.getElementById('sendModal'));
+  }
+
+  // full=true regenerates the message text; channel changes keep any edits the user made.
+  function refreshSendFields(full){
+    if(!sendCtx) return;
+    var c = findCustomer(sendCtx.customerId);
+    if(!c) return;
+    var r = sendCtx.reminderId ? (c.reminders || []).find(function(x){ return x.id === sendCtx.reminderId; }) : null;
+
+    document.getElementById('sendRecipientRow').hidden = sendRecipientsFor(sendCtx.type).length < 2;
+    document.querySelectorAll('#sendRecipients .filter-tab').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-recip') === sendCtx.recipient);
+    });
+
+    // Email only makes sense for the customer, who is the only one with an email on file.
+    document.querySelector('#sendChannels [data-channel="email"]').hidden = sendCtx.recipient !== "customer";
+    if(sendCtx.recipient !== "customer" && sendCtx.channel === "email") sendCtx.channel = "whatsapp";
+    document.querySelectorAll('#sendChannels .filter-tab').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-channel') === sendCtx.channel);
+    });
+
+    var to = sendDefaultTo(c, sendCtx.recipient, sendCtx.channel);
+    document.getElementById('sendTo').value = to;
+    if(full){
+      document.getElementById('sendMessage').value =
+        (sendCtx.text && sendCtx.recipient === "customer") ? sendCtx.text : buildMessage(sendCtx.type, c, r, sendCtx.recipient);
+    }
+    document.getElementById('sendGoBtn').textContent = {
+      whatsapp: "Open WhatsApp", sms: "Open SMS app", email: "Open email app"
+    }[sendCtx.channel];
+    document.getElementById('sendHint').textContent = to
+      ? "Opens your app with the message ready. Tap send there."
+      : "No number saved for this contact yet. Type one above, or add it in Settings.";
+  }
+
+  async function handleSendGo(){
+    if(!sendCtx) return;
+    var c = findCustomer(sendCtx.customerId);
+    if(!c) return;
+    var to = document.getElementById('sendTo').value.trim();
+    var msg = document.getElementById('sendMessage').value.trim();
+    if(!to){ showToast("Enter a number or email first."); return; }
+    if(!msg){ showToast("The message is empty."); return; }
+
+    var link;
+    if(sendCtx.channel === "whatsapp"){
+      link = "https://wa.me/" + toWaNumber(to) + "?text=" + encodeURIComponent(msg);
+    } else if(sendCtx.channel === "sms"){
+      link = buildSmsLink(to, msg);
+    } else {
+      link = "mailto:" + encodeURIComponent(to) +
+        "?subject=" + encodeURIComponent((TYPE_LABEL[sendCtx.type] || "Update") + " · " + (settings.shopName || "")) +
+        "&body=" + encodeURIComponent(msg);
+    }
+    var a = document.createElement('a');
+    a.href = link; a.target = "_blank"; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+
+    var ctx = sendCtx;
+    sendCtx = null;
+    hideModal(document.getElementById('sendModal'));
+    await logMessage(c, ctx, to);
+    showToast("Opened " + CHANNEL_NAME[ctx.channel] + " for " + c.name + ". Tap send there.", 3500);
+  }
+
+  // Records that a message was opened for sending. The browser cannot confirm delivery.
+  async function logMessage(c, ctx, to){
+    c.log = c.log || [];
+    c.log.unshift({ id: genId(), at: new Date().toISOString(), type: ctx.type, channel: ctx.channel, recipient: ctx.recipient, to: to });
+    if(c.log.length > 50) c.log.length = 50;
+    if(ctx.type === "reminder" && ctx.reminderId){
+      var r = (c.reminders || []).find(function(x){ return x.id === ctx.reminderId; });
+      if(r) r.remindedAt = new Date().toISOString();
+    }
+    await saveCustomers();
+    renderAll();
+    if(activeDetailId === c.id) renderMessageLog(c);
+  }
+
+  function renderMessageLog(c){
+    var el = document.getElementById('msgLog');
+    var items = c.log || [];
+    if(items.length === 0){
+      el.innerHTML = '<li class="muted-line">No messages sent yet.</li>';
+      return;
+    }
+    var who = { customer: "Customer", technician: "Technician", owner: "Shop owner" };
+    el.innerHTML = items.slice(0, 10).map(function(l){
+      return '<li class="log-row"><span>' + escapeHtml((TYPE_LABEL[l.type] || l.type) + " · " + (who[l.recipient] || l.recipient) + " · " + (CHANNEL_NAME[l.channel] || l.channel)) +
+        '</span><span class="p-meta">' + fmtDate(l.at.slice(0, 10)) + '</span></li>';
+    }).join("");
+  }
+
+  function renderProgress(customer){
+    var list = customer.reminders || [];
+    var total = list.length || 4;
+    var doneN = list.filter(function(x){ return x.done; }).length;
+    var pct = Math.round(doneN / total * 100);
+    var badge = customer.contractComplete ? ' · <strong style="color:var(--green);">Contract complete ✓</strong>' : '';
+    document.getElementById('detailProgress').innerHTML =
+      '<div class="progress-line">' + doneN + ' of ' + total + ' visits completed' + badge + '</div>' +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+  }
+
+  // ---------- reschedule ----------
+  function openRescheduleModal(customerId, reminderId){
+    var c = findCustomer(customerId);
+    if(!c) return;
+    var r = (c.reminders || []).find(function(x){ return x.id === reminderId; });
+    if(!r) return;
+    reschCtx = { customerId: customerId, reminderId: reminderId };
+    document.getElementById('reschContext').textContent =
+      c.name + " · " + visitOrdinal(c, r.id) + " visit · currently " + fmtDate(r.date);
+    document.getElementById('reschDate').value = r.date;
+    showModal(document.getElementById('rescheduleModal'));
+  }
+  // Quick options count from the visit's date, or from today if that date has already passed.
+  function reschBase(){
+    var c = reschCtx && findCustomer(reschCtx.customerId);
+    var r = c && (c.reminders || []).find(function(x){ return x.id === reschCtx.reminderId; });
+    if(!r) return todayISO();
+    return r.date < todayISO() ? todayISO() : r.date;
+  }
+  async function applyReschedule(newDate){
+    if(!reschCtx) return;
+    var c = findCustomer(reschCtx.customerId);
+    var r = c && (c.reminders || []).find(function(x){ return x.id === reschCtx.reminderId; });
+    if(!c || !r) return;
+    if(!newDate){ showToast("Pick a new date first."); return; }
+    hideModal(document.getElementById('rescheduleModal'));
+    if(newDate === r.date) return;
+
+    r.originalDate = r.originalDate || r.date;
+    r.date = newDate;
+    r.rescheduleCount = (r.rescheduleCount || 0) + 1;
+    var cid = c.id, rid = r.id;
+    reschCtx = null;
+
+    await saveCustomers();
+    renderAll();
+    if(activeDetailId === cid) renderDetailReminders(c);
+    showToast("Visit moved to " + fmtDate(newDate) + ".");
+    openSendModal(cid, "reschedule", rid);
+  }
+
+  // ---------- screen navigation ----------
+  function switchScreen(name){
+    activeScreen = name;
+    ["customers","reminders"].forEach(function(s){
+      document.getElementById('screen-'+s).hidden = (s !== name);
+    });
+    document.querySelectorAll('.tab-btn').forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-screen') === name);
+    });
+  }
+
+  // ---------- modal helpers ----------
+  function showModal(el){
+    clearTimeout(el._hideTimer);
+    el.hidden = false;
+    requestAnimationFrame(function(){ el.classList.add('open'); });
+  }
+  function hideModal(el){
+    el.classList.remove('open');
+    clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(function(){ el.hidden = true; }, 180);
+  }
+
+  // ---------- customer add/edit ----------
+  function openCustomerForm(customer){
+    var form = document.getElementById('customerForm');
+    form.reset();
+    document.getElementById('customerModalTitle').textContent = customer ? "Edit customer" : "Add customer";
+    document.getElementById('customerId').value = customer ? customer.id : "";
+    document.getElementById('custName').value = customer ? customer.name : "";
+    document.getElementById('custPhone').value = customer ? customer.phone : "";
+    document.getElementById('custEmail').value = customer ? (customer.email || "") : "";
+    document.getElementById('custModel').value = customer ? (customer.roModel||"") : "";
+
+    // Plan type
+    var planType = customer ? (customer.planType || "") : "";
+    var planSel = document.getElementById('custPlanType');
+    var isCustom = planType && !Array.from(planSel.options).some(function(o){ return o.value === planType; });
+    planSel.value = isCustom ? "Other" : planType;
+    document.getElementById('custPlanCustom').value = isCustom ? planType : "";
+    document.getElementById('custPlanCustomField').hidden = !(isCustom || planSel.value === "Other");
+    document.getElementById('custAddress').value = customer ? (customer.address||"") : "";
+    document.getElementById('custDue').value = customer ? (customer.dueAmount||0) : 0;
+
+    var reminderEnabled = !!(customer && customer.reminderEnabled);
+    document.getElementById('custReminderEnabled').checked = reminderEnabled;
+    document.getElementById('custPlanStart').value = (customer && customer.planStartDate) ? customer.planStartDate : todayISO();
+    document.getElementById('planStartField').hidden = !reminderEnabled;
+
+    var typeField = document.getElementById('amountTypeField');
+    var dueLabel = document.getElementById('custDueLabel');
+    if(customer){
+      // Editing: this is a direct correction to the running balance, not a new transaction.
+      typeField.hidden = true;
+      dueLabel.textContent = "Current balance due (₹)";
+    } else {
+      typeField.hidden = false;
+      dueLabel.textContent = "Amount (₹)";
+      document.querySelectorAll('#amountTypeToggle .filter-tab').forEach(function(t,i){ t.classList.toggle('active', i===0); });
+    }
+    showModal(document.getElementById('customerModal'));
+  }
+
+  async function handleCustomerSubmit(e){
+    e.preventDefault();
+    var id = document.getElementById('customerId').value;
+    var name = document.getElementById('custName').value.trim();
+    var phone = document.getElementById('custPhone').value.trim();
+    var roModel = document.getElementById('custModel').value.trim();
+    var planTypeSel = document.getElementById('custPlanType').value;
+    var planType = planTypeSel === "Other"
+      ? (document.getElementById('custPlanCustom').value.trim() || "Other")
+      : planTypeSel;
+    var address = document.getElementById('custAddress').value.trim();
+    var email = document.getElementById('custEmail').value.trim();
+    var amount = Number(document.getElementById('custDue').value) || 0;
+    var reminderEnabled = document.getElementById('custReminderEnabled').checked;
+    var planStart = document.getElementById('custPlanStart').value || todayISO();
+
+    if(!name || !phone){ return; }
+
+    if(id){
+      var existing = findCustomer(id);
+      if(existing){
+        existing.name = name;
+        existing.phone = phone;
+        existing.planType = planType;
+        existing.roModel = roModel;
+        existing.address = address;
+        existing.email = email;
+        existing.dueAmount = amount;
+
+        if(reminderEnabled){
+          var startChanged = existing.planStartDate !== planStart;
+          var noReminders = !existing.reminders || existing.reminders.length === 0;
+          if(!existing.reminderEnabled || startChanged || noReminders){
+            existing.reminders = computeReminders(planStart, defaultIntervalFor(planType));
+            existing.reminderInterval = defaultIntervalFor(planType);
+          }
+          existing.reminderEnabled = true;
+          existing.planStartDate = planStart;
+        } else {
+          existing.reminderEnabled = false;
+          existing.reminders = [];
+        }
+      }
+    } else {
+      var activeTypeBtn = document.querySelector('#amountTypeToggle .filter-tab.active');
+      var amountType = activeTypeBtn ? activeTypeBtn.getAttribute('data-type') : 'due';
+      var newCustomer = {
+        id: genId(),
+        name: name,
+        phone: phone,
+        planType: planType,
+        roModel: roModel,
+        address: address,
+        email: email,
+        dueAmount: 0,
+        payments: [],
+        reminderEnabled: reminderEnabled,
+        planStartDate: reminderEnabled ? planStart : "",
+        reminderInterval: defaultIntervalFor(planType),
+        reminders: reminderEnabled ? computeReminders(planStart, defaultIntervalFor(planType)) : []
+      };
+      if(amount > 0){
+        if(amountType === 'received'){
+          newCustomer.payments.push({ id: genId(), amount: amount, date: todayISO(), note: "Opening payment" });
+        } else {
+          newCustomer.dueAmount = amount;
+        }
+      }
+      customers.unshift(newCustomer);
+    }
+    await saveCustomers();
+    renderAll();
+    hideModal(document.getElementById('customerModal'));
+    showToast(id ? "Customer updated." : "Customer added.");
+  }
+
+  // ---------- customer detail ----------
+  function openDetail(id){
+    var c = findCustomer(id);
+    if(!c) return;
+    activeDetailId = id;
+    document.getElementById('detailName').textContent = c.name;
+    document.getElementById('detailPhone').textContent = c.phone;
+    document.getElementById('detailPlanType').textContent = c.planType || "";
+    document.getElementById('detailPlanType').hidden = !c.planType;
+    document.getElementById('detailModel').textContent = c.roModel || "";
+    document.getElementById('paymentCustomerId').value = id;
+
+    var due = Number(c.dueAmount)||0;
+    document.getElementById('detailDue').textContent = fmtMoney(due);
+    var banner = document.getElementById('dueBanner');
+    banner.classList.toggle('cleared', due <= 0);
+    document.getElementById('dueBanner').querySelector('.due-label').textContent = due > 0 ? "Balance due" : "All settled";
+
+    document.getElementById('paymentAmount').value = due > 0 ? due : "";
+    document.getElementById('paymentDate').value = todayISO();
+    document.getElementById('paymentNote').value = "";
+
+    renderPaymentHistory(c);
+    renderDetailReminders(c);
+    renderMessageLog(c);
+    showModal(document.getElementById('detailModal'));
+  }
+
+  function renderPaymentHistory(c){
+    var listEl = document.getElementById('paymentList');
+    var payments = (c.payments||[]).slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+    if(payments.length === 0){
+      listEl.innerHTML = '<li class="muted-line">No payments recorded yet.</li>';
+      return;
+    }
+    listEl.innerHTML = payments.map(function(p){
+      return '<li class="payment-row">' +
+        '<div><span class="p-amount">' + fmtMoney(p.amount) + '</span>' +
+        (p.note ? ' <span class="p-meta">· ' + escapeHtml(p.note) + '</span>' : '') + '</div>' +
+        '<span class="p-meta">' + fmtDate(p.date) + '</span>' +
+      '</li>';
+    }).join("");
+  }
+
+  async function handlePaymentSubmit(e){
+    e.preventDefault();
+    var id = document.getElementById('paymentCustomerId').value;
+    var c = findCustomer(id);
+    if(!c) return;
+    var amount = Number(document.getElementById('paymentAmount').value) || 0;
+    var date = document.getElementById('paymentDate').value || todayISO();
+    var note = document.getElementById('paymentNote').value.trim();
+    if(amount <= 0) return;
+
+    c.payments = c.payments || [];
+    c.payments.push({ id: genId(), amount: amount, date: date, note: note });
+    c.dueAmount = Math.max(0, (Number(c.dueAmount)||0) - amount);
+
+    await saveCustomers();
+    renderAll();
+    openDetail(id); // refresh detail view in place
+
+    var message = settings.shopName + ": Dear " + c.name + ", your payment of " + fmtMoney(amount) +
+      " has been received on " + fmtDate(date) + " for your " + (c.planType || "service") + (note ? " (" + note + ")" : "") +
+      ". Balance due: " + fmtMoney(c.dueAmount) + ". Thank you!";
+    openSendModal(c.id, "payment", null, message);
+  }
+
+  function handleReminder(){
+    var c = findCustomer(activeDetailId);
+    if(!c) return;
+    var due = Number(c.dueAmount)||0;
+    var message = due > 0
+      ? ("Dear " + c.name + ", this is a reminder that " + fmtMoney(due) + " is due for your " + (c.planType || "service") + ". Kindly clear the balance at your convenience. - " + settings.shopName)
+      : ("Dear " + c.name + ", your " + (c.planType || "service") + " account is fully paid up. Thank you for choosing " + settings.shopName + "!");
+    openSendModal(c.id, "balance", null, message);
+  }
+
+  async function handleDeleteCustomer(){
+    var c = findCustomer(activeDetailId);
+    if(!c) return;
+    if(!window.confirm("Delete " + c.name + " and their payment history? This cannot be undone.")) return;
+    customers = customers.filter(function(x){ return x.id !== activeDetailId; });
+    await saveCustomers();
+    renderAll();
+    hideModal(document.getElementById('detailModal'));
+    showToast("Customer deleted.");
+  }
+
+  function triggerDownload(filename, content, mime){
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function csvEscape(val){
+    var s = String(val == null ? "" : val);
+    if(/[",\n]/.test(s)) s = '"' + s.replace(/"/g,'""') + '"';
+    return s;
+  }
+
+  function handleExportCsv(){
+    var rows = [["Section","Item / Customer","Detail","Qty","Rate (₹)","Amount (₹)","Date","Note"]];
+    var any = false;
+    customers.forEach(function(c){
+      (c.payments||[]).slice().sort(function(a,b){ return a.date.localeCompare(b.date); }).forEach(function(p){
+        rows.push(["Payment received", c.name, c.phone, 1, "", p.amount, p.date, p.note||""]);
+        any = true;
+      });
+    });
+    if(!any){
+      showToast("No records to export yet.");
+      return;
+    }
+    var csv = rows.map(function(r){ return r.map(csvEscape).join(","); }).join("\n");
+    triggerDownload("ro_shop_records_" + todayISO() + ".csv", csv, "text/csv");
+    showToast("Records downloaded.");
+  }
+
+  function handleBackupJson(){
+    var data = JSON.stringify({ customers: customers, settings: settings }, null, 2);
+    triggerDownload("ro_shop_backup_" + todayISO() + ".json", data, "application/json");
+    showToast("Backup file downloaded.");
+  }
+
+  async function handleRestoreFile(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    try{
+      var text = await file.text();
+      var parsed = JSON.parse(text);
+      if(!parsed || !Array.isArray(parsed.customers)) throw new Error("bad format");
+      if(!window.confirm("Restore from this backup? This will replace your current data.")) return;
+      customers = parsed.customers;
+      settings = parsed.settings || settings;
+      await saveCustomers();
+      await saveSettings();
+      document.getElementById('shopNameDisplay').textContent = settings.shopName || "RO Shop";
+      renderAll();
+      showToast("Backup restored.");
+    }catch(err){
+      showToast("That file doesn't look like a valid backup.");
+    }
+    e.target.value = "";
+  }
+
+  // ---------- settings ----------
+  function openSettings(){
+    document.getElementById('shopNameInput').value = settings.shopName || "";
+    document.getElementById('ownerPhoneInput').value = settings.ownerPhone || "";
+    document.getElementById('techNameInput').value = settings.techName || "";
+    document.getElementById('techPhoneInput').value = settings.techPhone || "";
+    document.getElementById('advanceDaysInput').value = (settings.advanceDays != null) ? settings.advanceDays : 3;
+    document.getElementById('channelInput').value = settings.channel || "whatsapp";
+    showModal(document.getElementById('settingsModal'));
+  }
+  async function handleSaveSettings(){
+    var name = document.getElementById('shopNameInput').value.trim() || "RO Shop";
+    settings.shopName = name;
+    settings.ownerPhone = document.getElementById('ownerPhoneInput').value.trim();
+    settings.techName = document.getElementById('techNameInput').value.trim();
+    settings.techPhone = document.getElementById('techPhoneInput').value.trim();
+    var adv = parseInt(document.getElementById('advanceDaysInput').value, 10);
+    settings.advanceDays = isNaN(adv) ? 3 : Math.max(0, Math.min(14, adv));
+    settings.channel = document.getElementById('channelInput').value || "whatsapp";
+    document.getElementById('shopNameDisplay').textContent = name;
+    await saveSettings();
+    hideModal(document.getElementById('settingsModal'));
+    showToast("Settings saved.");
+  }
+  async function handleResetData(){
+    if(!window.confirm("Erase ALL data — all customers and reminders? This cannot be undone.")) return;
+    customers = [];
+    await saveCustomers();
+    renderAll();
+    hideModal(document.getElementById('settingsModal'));
+    showToast("All data erased.");
+  }
+
+  // ---------- wire up events ----------
+  function init(){
+    document.getElementById('addCustomerBtn').addEventListener('click', function(){ openCustomerForm(null); });
+    document.getElementById('closeCustomerModal').addEventListener('click', function(){ hideModal(document.getElementById('customerModal')); });
+    document.getElementById('cancelCustomerForm').addEventListener('click', function(){ hideModal(document.getElementById('customerModal')); });
+    document.getElementById('customerForm').addEventListener('submit', handleCustomerSubmit);
+
+    document.getElementById('amountTypeToggle').addEventListener('click', function(e){
+      var btn = e.target.closest('.filter-tab');
+      if(!btn) return;
+      document.querySelectorAll('#amountTypeToggle .filter-tab').forEach(function(t){ t.classList.toggle('active', t === btn); });
+    });
+
+    document.getElementById('custReminderEnabled').addEventListener('change', function(e){
+      document.getElementById('planStartField').hidden = !e.target.checked;
+    });
+
+    document.getElementById('custPlanType').addEventListener('change', function(){
+      document.getElementById('custPlanCustomField').hidden = (this.value !== 'Other');
+    });
+
+
+    document.getElementById('customerList').addEventListener('click', function(e){
+      var card = e.target.closest('.customer-card');
+      if(card) openDetail(card.getAttribute('data-id'));
+    });
+
+    document.getElementById('closeDetailModal').addEventListener('click', function(){ hideModal(document.getElementById('detailModal')); });
+    document.getElementById('paymentForm').addEventListener('submit', handlePaymentSubmit);
+    document.getElementById('sendReminderBtn').addEventListener('click', handleReminder);
+    document.getElementById('deleteCustomerBtn').addEventListener('click', handleDeleteCustomer);
+    document.getElementById('editCustomerBtn').addEventListener('click', function(){
+      var c = findCustomer(activeDetailId);
+      if(c){ hideModal(document.getElementById('detailModal')); setTimeout(function(){ openCustomerForm(c); }, 190); }
+    });
+
+    document.getElementById('settingsBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsModal').addEventListener('click', function(){ hideModal(document.getElementById('settingsModal')); });
+    document.getElementById('saveSettingsBtn').addEventListener('click', handleSaveSettings);
+    document.getElementById('resetDataBtn').addEventListener('click', handleResetData);
+    document.getElementById('exportCsvBtn').addEventListener('click', handleExportCsv);
+    document.getElementById('backupJsonBtn').addEventListener('click', handleBackupJson);
+    document.getElementById('restoreFileInput').addEventListener('change', handleRestoreFile);
+
+    document.getElementById('searchInput').addEventListener('input', renderList);
+
+    document.getElementById('smsBannerClose').addEventListener('click', hideSmsPrompt);
+    document.getElementById('smsBannerLink').addEventListener('click', function(){
+      setTimeout(hideSmsPrompt, 600);
+    });
+
+    document.getElementById('filterTabs').addEventListener('click', function(e){
+      var btn = e.target.closest('.filter-tab');
+      if(!btn) return;
+      activeFilter = btn.getAttribute('data-filter');
+      document.querySelectorAll('#filterTabs .filter-tab').forEach(function(t){ t.classList.toggle('active', t === btn); });
+      renderList();
+    });
+
+    document.querySelectorAll('.modal-overlay').forEach(function(overlay){
+      overlay.addEventListener('click', function(e){
+        if(e.target === overlay) hideModal(overlay);
+      });
+    });
+
+    document.getElementById('tabBar').addEventListener('click', function(e){
+      var btn = e.target.closest('.tab-btn');
+      if(!btn) return;
+      switchScreen(btn.getAttribute('data-screen'));
+    });
+
+
+    document.getElementById('remindersList').addEventListener('click', function(e){
+      var row = e.target.closest('.reminder-card');
+      if(!row) return;
+      var customerId = row.getAttribute('data-customer-id');
+      var reminderId = row.getAttribute('data-reminder-id');
+      var c = findCustomer(customerId);
+      if(!c) return;
+      if(e.target.closest('.rem-done-btn')){
+        markReminderDone(customerId, reminderId);
+      } else if(e.target.closest('.rem-resched-btn')){
+        openRescheduleModal(c.id, reminderId);
+      } else if(e.target.closest('.rem-sms-btn')){
+        var r = (c.reminders||[]).find(function(x){ return x.id === reminderId; });
+        if(r) openSendModal(c.id, "reminder", r.id);
+      } else {
+        openDetail(customerId);
+      }
+    });
+
+    document.getElementById('detailReminderList').addEventListener('click', function(e){
+      var row = e.target.closest('.reminder-row');
+      if(!row || !activeDetailId) return;
+      var reminderId = row.getAttribute('data-reminder-id');
+      var c = findCustomer(activeDetailId);
+      if(!c) return;
+      if(e.target.closest('.rem-done-btn')){
+        markReminderDone(activeDetailId, reminderId);
+      } else if(e.target.closest('.rem-resched-btn')){
+        openRescheduleModal(c.id, reminderId);
+      } else if(e.target.closest('.rem-sms-btn')){
+        var r = (c.reminders||[]).find(function(x){ return x.id === reminderId; });
+        if(r) openSendModal(c.id, "reminder", r.id);
+      }
+    });
+
+    document.getElementById('renewRemindersBtn').addEventListener('click', handleRenewReminders);
+
+    document.getElementById('addReminderBtn').addEventListener('click', function(){ openReminderSetupModal(null); });
+    document.getElementById('addReminderFromDetailBtn').addEventListener('click', function(){
+      openReminderSetupModal(activeDetailId);
+    });
+    document.getElementById('closeReminderSetupModal').addEventListener('click', function(){ hideModal(document.getElementById('reminderSetupModal')); });
+    document.getElementById('cancelReminderSetupForm').addEventListener('click', function(){ hideModal(document.getElementById('reminderSetupModal')); });
+    document.getElementById('reminderSetupForm').addEventListener('submit', handleReminderSetupSubmit);
+
+    // Auto-fill dates when plan start date changes
+    document.getElementById('remSetupServiceType').addEventListener('change', function(){
+      if(!this.value) return;
+      var months = defaultIntervalFor(this.value);
+      setIntervalSelector(months);
+      var start = document.getElementById('remSetupStart').value;
+      if(start) fillReminderDates(start);
+    });
+
+    document.getElementById('remSetupStart').addEventListener('change', function(){
+      var v = this.value;
+      if(v) fillReminderDates(v);
+    });
+
+    document.getElementById('intervalSelector').addEventListener('click', function(e){
+      var btn = e.target.closest('.interval-btn');
+      if(!btn) return;
+      var months = Number(btn.getAttribute('data-months'));
+      document.getElementById('remSetupInterval').value = months;
+      document.querySelectorAll('.interval-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var start = document.getElementById('remSetupStart').value;
+      if(start) fillReminderDates(start);
+      else updateIntervalHint(months);
+    });
+
+    document.querySelectorAll('.svc-chip').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        remCategory = chip.getAttribute('data-cat');
+        document.querySelectorAll('#remFilterTabs .filter-tab').forEach(function(t){
+          t.classList.toggle('active', t.getAttribute('data-cat') === remCategory);
+        });
+        renderRemindersTab();
+        switchScreen('reminders');
+      });
+    });
+
+    document.getElementById('remFilterTabs').addEventListener('click', function(e){
+      var btn = e.target.closest('.filter-tab');
+      if(!btn) return;
+      remCategory = btn.getAttribute('data-cat');
+      document.querySelectorAll('#remFilterTabs .filter-tab').forEach(function(t){ t.classList.toggle('active', t === btn); });
+      renderRemindersTab();
+    });
+
+    document.getElementById('closeSendModal').addEventListener('click', function(){ hideModal(document.getElementById('sendModal')); });
+    document.getElementById('sendRecipients').addEventListener('click', function(e){
+      var b = e.target.closest('.filter-tab');
+      if(!b || !sendCtx) return;
+      sendCtx.recipient = b.getAttribute('data-recip');
+      sendCtx.text = null;
+      refreshSendFields(true);
+    });
+    document.getElementById('sendChannels').addEventListener('click', function(e){
+      var b = e.target.closest('.filter-tab');
+      if(!b || !sendCtx) return;
+      sendCtx.channel = b.getAttribute('data-channel');
+      refreshSendFields(false);
+    });
+    document.getElementById('sendGoBtn').addEventListener('click', handleSendGo);
+
+    document.getElementById('closeRescheduleModal').addEventListener('click', function(){ hideModal(document.getElementById('rescheduleModal')); });
+    document.getElementById('cancelReschedule').addEventListener('click', function(){ hideModal(document.getElementById('rescheduleModal')); });
+    document.getElementById('saveReschedule').addEventListener('click', function(){ applyReschedule(document.getElementById('reschDate').value); });
+    document.querySelectorAll('#rescheduleModal .quick-days .filter-tab').forEach(function(b){
+      b.addEventListener('click', function(){ applyReschedule(addDaysISO(reschBase(), Number(b.getAttribute('data-add')))); });
+    });
+
+    setupReminderCustomerSearch();
+  }
+
+  async function start(){
+    init();
+    try{
+      var results = await Promise.all([loadCustomers(), loadSettings()]);
+      customers = results[0] || [];
+      settings = Object.assign({ shopName: "RO Shop", advanceDays: 3, channel: "whatsapp", ownerPhone: "", techName: "", techPhone: "" }, results[1] || {});
+      document.getElementById('shopNameDisplay').textContent = settings.shopName || "RO Shop";
+    }catch(e){
+      customers = [];
+    }
+    renderAll();
+
+    var urgentOnOpen = collectPendingReminders().filter(function(item){
+      var st = reminderStatus(item.reminder.date, false);
+      return st.cssClass === "overdue" || st.cssClass === "today";
+    }).length;
+    if(urgentOnOpen > 0){
+      showToast("You have " + urgentOnOpen + " service reminder" + (urgentOnOpen>1?"s":"") + " due — check the Reminders tab.", 5000);
+    }
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
